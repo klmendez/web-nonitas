@@ -11,13 +11,11 @@ export default function AdminApp() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="nonitas-admin min-h-dvh">
         <PageErrorBoundary>
-          <AdminAuth>
-            <Routes>
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/admin/pedido/:id" element={<OrderDetailPage />} />
-              <Route path="*" element={<Navigate to="/admin" replace />} />
-            </Routes>
-          </AdminAuth>
+          <Routes>
+            <Route path="/admin" element={<AdminAuth><AdminDashboard /></AdminAuth>} />
+            <Route path="/admin/pedido/:id" element={<AdminAuth><OrderDetailPage /></AdminAuth>} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
         </PageErrorBoundary>
       </div>
     </BrowserRouter>

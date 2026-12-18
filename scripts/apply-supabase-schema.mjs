@@ -69,6 +69,7 @@ try {
   await client.query(fs.readFileSync(new URL("../supabase/migrations/20261125_productos_unificados.sql", import.meta.url), "utf8"));
   await client.query(fs.readFileSync(new URL("../supabase/migrations/20261125_sabores_presentaciones.sql", import.meta.url), "utf8"));
   await client.query(fs.readFileSync(new URL('../supabase/migrations/20261218_nonitas.sql', import.meta.url), 'utf8'));
+  await client.query(fs.readFileSync(new URL('../supabase/migrations/20261218_admin_operations.sql', import.meta.url), 'utf8'));
   for (const [index, product] of products.entries()) {
     const { rows: [{ id }] } = await client.query(
       `insert into public.catalog_items (name, description, category, item_type, price, image_url, available)

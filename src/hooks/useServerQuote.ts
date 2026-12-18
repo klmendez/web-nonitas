@@ -8,6 +8,7 @@ export function useServerQuote(payload: unknown) {
   const key = JSON.stringify(payload);
   const [result, setResult] = useState<{ key: string; data: Quote | null; error: string }>({ key: '', data: null, error: '' });
   useEffect(() => {
+    if (key === 'null') return;
     let alive = true;
     const refresh = async () => {
       if (!supabase) { if (alive) setResult({ key, data: null, error: 'Sin conexión con Supabase.' }); return; }
@@ -20,5 +21,5 @@ export function useServerQuote(payload: unknown) {
     const interval = window.setInterval(() => { void refresh(); }, 30000);
     return () => { alive = false; clearTimeout(delay); clearInterval(interval); };
   }, [key]);
-  return result.key === key ? result : { key, data: null, error: 'Actualizando precios…' };
+  return result.key === key ? result : { key, data: null, error: key === 'null' ? '' : 'Actualizando precios…' };
 }

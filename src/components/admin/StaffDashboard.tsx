@@ -52,7 +52,7 @@ export function StaffOrders({ selectedId, takingOrders = false }: { selectedId?:
                 href={`https://maps.google.com/?q=${order.cliente.coordenadas.lat},${order.cliente.coordenadas.lng}`}>Ver ubicación en Google Maps</a>}
             </div>}
             <p className="mt-3 text-sm text-[#526d80]">Estado del pedido</p><p>{fulfillmentLabels[fulfillmentStatus(order.estado)]}</p>
-            <h4 className="mt-5 font-semibold">Productos</h4><ul className="mt-2 divide-y divide-sky-100">{order.items.map(item => <li className="py-2" key={item.id}>{item.qty} × {item.product.name}</li>)}</ul>
+            <h4 className="mt-5 font-semibold">Productos</h4><ul className="mt-2 divide-y divide-sky-100">{order.items.map(item => <li className="py-2" key={item.id}>{item.qty} × {item.product.name}{item.note && <p className="mt-1 text-sm text-[#526d80]">{item.note}</p>}</li>)}</ul>
             <div className="mt-3 flex justify-between border-t border-sky-200 pt-3 text-lg font-semibold"><span>Total</span><span>{cop(order.total)}</span></div>
           </section>
           <div className="order-flow"><OrderPayments key={order.id} order={order} canRefund={false} onChanged={() => setRevision(n => n + 1)} />

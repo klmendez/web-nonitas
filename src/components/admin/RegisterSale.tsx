@@ -135,7 +135,10 @@ export default function RegisterSale({ staff = false, orderOnly = false, cashier
   }
   const orderItems: OrderItem[] = useMemo(() => selected.map(item => ({ id: item.id, product: { id: item.dailyMenuId ?? item.id, ...(item.dailyMenuId ? { dailyMenuId: item.dailyMenuId, menuChoices: item.special ? { special: item.special } : {} } : {}), name: item.name, description: item.category, category: "frutafresh", categoryId: item.type === "menu_dia" ? "menu-del-dia" : `${item.type}-${item.category}`, toppingsIncludedMax: 0, prices: { fijo: item.price } }, qty: item.qty, version: null, size: null, toppingIds: [], extrasQty: {}, extraSelections: {} })), [selected]);
   const selectedZone = zones.find(zone => zone.id === zoneId);
-  const quote = useServerQuote({ items: orderItems, servicio: service, canal: 'admin', cliente: service === 'domicilio' ? { barrioId: zoneId, barrio: selectedZone?.name ?? '', direccion: address.trim() } : {} });
+  const canQuote = orderItems.length > 0 && (service !== 'domicilio' || (
+    selectedZone?.price != null && Boolean(address.trim())
+  ));
+  const quote = useServerQuote(canQuote ? { items: orderItems, servicio: service, canal: 'admin', cliente: service === 'domicilio' ? { barrioId: zoneId, barrio: selectedZone?.name ?? '', direccion: address.trim() } : {} } : null);
   const total = quote.data?.total ?? selected.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   useEffect(() => {
@@ -231,7 +234,7 @@ export default function RegisterSale({ staff = false, orderOnly = false, cashier
     {ticket && <SaleTicket ticket={ticket}/>}
     {additionOrderId && <div className="mb-4 rounded-lg bg-sky-100 p-4">
       <strong>Agregar productos a la cuenta de {placeLabel(tableFromLink)}</strong>
-      <p>Selecciona los productos adicionales y agr?galos a la cuenta pendiente.</p>
+      <p>Selecciona los productos adicionales y agrégalos a la cuenta pendiente.</p>
       <Link to={staff ? "/admin?seccion=mesas" : "/admin?seccion=pedidos"} className="text-sm underline">Volver a mesas</Link>
     </div>}
 
