@@ -357,99 +357,35 @@ footer {
 }
 .bubbles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 24rem;
-  margin: clamp(1.25rem, 3.6vh, 2rem) auto 0;
-  gap: 0.95rem clamp(0.3rem, 2vw, 0.85rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 0.25rem;
+  max-width: 23rem;
+  margin: clamp(1rem, 3.6vh, 2rem) auto 0;
 }
 .bubble {
-  --bubble-fill: #ffd7e5;
-  --bubble-ink: #a72756;
-  --bubble-edge: #d7799c;
+  grid-column: span 2;
   display: grid;
   justify-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.15rem 0.2rem;
+  gap: 0.12rem;
+  min-width: 0;
+  padding: 0 0.12rem 0.25rem;
   border-radius: 0.8rem;
-  font-size: clamp(0.84rem, 3vw, 1.04rem);
+  font-size: clamp(0.79rem, 3vw, 0.95rem);
   font-weight: 900;
 }
+.bubble:nth-child(4) { grid-column: 2 / span 2; }
+.bubble:nth-child(5) { grid-column: 4 / span 2; }
 .bubble-art {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  inline-size: clamp(3.55rem, 18vw, 5rem);
-  aspect-ratio: 1;
-  border: 3px solid #fffaf7;
-  border-radius: 48% 52% 46% 54% / 47% 48% 52% 53%;
-  background: radial-gradient(ellipse at 29% 22%, #fff9 0%, transparent 55%), var(--bubble-fill);
-  color: var(--bubble-ink);
-  box-shadow: 0 0 0 1px var(--bubble-edge), 0 5px 12px #8720441c;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  inline-size: min(100%, 5.7rem);
+  height: auto;
+  transition: transform 0.25s ease;
 }
-.bubble-art::before,
-.bubble-art::after {
-  position: absolute;
-  z-index: -1;
-  content: '';
-  inline-size: 18%;
-  aspect-ratio: 1;
-  top: 1%;
-  border-radius: 50%;
-  background: var(--bubble-edge);
-}
-.bubble-art::before { left: 5%; transform: translate(-20%, -15%); }
-.bubble-art::after { right: 5%; transform: translate(20%, -15%); }
-.bubble-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-}
-@container (max-width: 17rem) {
+@container (min-width: 24rem) {
   .bubbles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 30rem;
   }
-}
-.bubble-art > svg {
-  width: 46%;
-  height: 46%;
-}
-.bubble-art > .bubble-social-mark {
-  position: absolute;
-  padding: 4%;
-  width: 34%;
-  height: 34%;
-  right: 2%;
-  bottom: 2%;
-  background: #fffaf7;
-  border-radius: 50%;
-}
-.bubble-pedido {
-  --bubble-fill: #ffe2ca;
-  --bubble-ink: #9e432a;
-  --bubble-edge: #dc997a;
-}
-.bubble-ubicacion {
-  --bubble-fill: #e8e0ff;
-  --bubble-ink: #6b409b;
-  --bubble-edge: #b19ad4;
-}
-.bubble-resenas {
-  --bubble-fill: #ffebbb;
-  --bubble-ink: #8d530d;
-  --bubble-edge: #d9a856;
-}
-.bubble-whatsapp {
-  --bubble-fill: #d4f2e3;
-  --bubble-ink: #18704b;
-  --bubble-edge: #7bb29c;
-}
-.bubble-redes {
-  --bubble-fill: #f6d9ec;
-  --bubble-ink: #a32167;
-  --bubble-edge: #cd85b0;
+  .bubbles .bubble { grid-column: auto; }
 }
 .shop-info {
   max-width: 59rem;
@@ -490,13 +426,35 @@ footer {
   font-size: clamp(2.25rem, 6.5vw, 4rem);
   line-height: 1;
 }
-.shop-info address {
-  display: flex;
-  gap: 0.55rem;
-  margin-top: 1rem;
-  font-style: normal;
+.shop-locations {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.2rem;
 }
-.shop-info address svg { margin-top: 0.2rem; color: var(--berry); }
+.shop-location {
+  padding: 0.8rem 0.95rem 0.45rem;
+  background: #fffaf7;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.shop-location h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--berry);
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+}
+.shop-location p { margin: 0.12rem 0 0 1.7rem; }
+.shop-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-left: 1.7rem;
+  color: var(--berry);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .shop-actions,
 .shop-social {
   display: grid;
@@ -924,7 +882,7 @@ button:disabled {
     margin-top: 0.8rem;
   }
   .bubble-art {
-    inline-size: 3rem;
+    inline-size: 3.4rem;
   }
   .bubbles a {
     font-size: 0.72rem;
@@ -940,7 +898,6 @@ button:disabled {
 @media (hover: hover) {
   .bubble:hover .bubble-art {
     transform: translateY(-4px) rotate(-5deg);
-    box-shadow: 0 0 0 1px var(--bubble-edge), 0 8px 15px #87204425;
   }
   .bag:hover,
   .primary:hover:not(:disabled) {

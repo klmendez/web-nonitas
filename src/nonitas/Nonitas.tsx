@@ -27,8 +27,17 @@ import { sitePath } from '../lib/sitePath'
 const instagram = 'https://www.instagram.com/nonitas.panda/'
 const whatsapp = 'https://wa.me/573178088786'
 const tiktok = 'https://www.tiktok.com/@nonitas.panda'
-const address = 'Calle 6A #17-70'
-const map = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${address}, Popayán, Cauca`)}`
+const locations = [
+  { name: 'Kioskos Catay F4', detail: 'Frente al hotel San Martín', mapPlace: 'Kioskos Catay' },
+  { name: 'Parque Obando', detail: 'Domingos y festivos · 12:30 p. m. a 6:30 p. m.', mapPlace: 'Parque Obando' },
+]
+const shortcuts = [
+  { id: 'carta', label: 'Carta' },
+  { id: 'pedido', label: 'Mi pedido' },
+  { id: 'redes', label: 'Redes' },
+  { id: 'ubicacion', label: 'Ubicación' },
+  { id: 'resenas', label: 'Reseñas' },
+]
 const Reviews = lazy(() => import('../pages/Resenas'))
 const screens = {
   inicio: 'Inicio',
@@ -255,39 +264,12 @@ function Home() {
           tu manera.
         </p>
         <nav className="bubbles" aria-label="Accesos rápidos">
-          <a href="#carta" className="bubble bubble-carta">
-            <span className="bubble-art" aria-hidden="true">
-              <img src={sitePath('nonitas/carta/donitas-256.webp')} alt="" width="256" height="256" />
-            </span>
-            Carta
-          </a>
-          <a href="#pedido" className="bubble bubble-pedido">
-            <span className="bubble-art" aria-hidden="true">
-              <ShoppingBag />
-            </span>
-            Mi pedido
-          </a>
-          <a href="#ubicacion" className="bubble bubble-ubicacion">
-            <span className="bubble-art" aria-hidden="true"><MapPin /></span>
-            Ubicación
-          </a>
-          <a href="#resenas" className="bubble bubble-resenas">
-            <span className="bubble-art" aria-hidden="true"><Star /></span>
-            Reseñas
-          </a>
-          <a href={whatsapp} className="bubble bubble-whatsapp" target="_blank" rel="noreferrer">
-            <span className="bubble-art" aria-hidden="true">
-              <FaWhatsapp />
-            </span>
-            WhatsApp
-          </a>
-          <a href="#redes" className="bubble bubble-redes">
-            <span className="bubble-art" aria-hidden="true">
-              <FaInstagram />
-              <FaTiktok className="bubble-social-mark" />
-            </span>
-            Redes
-          </a>
+          {shortcuts.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} className="bubble">
+              <img className="bubble-art" src={sitePath(`nonitas/accesos/${id}.webp`)} alt="" width="288" height="288" />
+              {label}
+            </a>
+          ))}
         </nav>
       </div>
     </section>
@@ -307,10 +289,25 @@ function Visit({ screen }: { screen: 'ubicacion' | 'redes' }) {
           <h1>{locationPage ? 'Encuéntranos' : 'Nonitas en redes'}</h1>
           {locationPage ? (
             <>
-              <address><MapPin size={21} aria-hidden="true" /><span><strong>{address}</strong><br />La Esmeralda, Popayán, Cauca</span></address>
+              <div className="shop-locations">
+                {locations.map(({ name, detail, mapPlace }) => (
+                  <section className="shop-location" key={name}>
+                    <h2><MapPin size={20} aria-hidden="true" /> {name}</h2>
+                    <p>{detail}</p>
+                    <a
+                      className="shop-directions"
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${mapPlace}, Popayán, Cauca`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Cómo llegar a ${name}`}
+                    >
+                      Cómo llegar <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  </section>
+                ))}
+              </div>
               <div className="shop-actions">
-                <a className="primary" href={map} target="_blank" rel="noreferrer">Cómo llegar <ArrowRight size={17} aria-hidden="true" /></a>
-                <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" /> Consultar horario</a>
+                <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" /> Domicilios por WhatsApp</a>
               </div>
             </>
           ) : (
