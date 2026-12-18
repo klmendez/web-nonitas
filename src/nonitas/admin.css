@@ -26,8 +26,9 @@
   border-radius: .75rem;
 }
 .nonitas-admin .admin-sidebar-nav button[aria-current="page"] {
-  color: #641a37;
-  background: #fce0eb;
+  color: #641a37 !important;
+  background: #fce0eb !important;
+  font-weight: 700;
 }
 .nonitas-admin .admin-sidebar-nav button[aria-current="page"] > span[aria-hidden="true"] {
   background-color: var(--panel-accent);
@@ -84,6 +85,27 @@
   color: var(--panel-deep);
 }
 .nonitas-admin .admin-data-table tbody tr:hover { background: #fff3f7; }
+.nonitas-admin .register-sale { color: var(--panel-ink); }
+.nonitas-admin .cash-sale .sale-category-tabs { background: var(--panel-bg); }
+.nonitas-admin .cash-sale .sale-category-tabs [aria-current] {
+  color: var(--panel-accent);
+  border-color: var(--panel-accent);
+}
+.nonitas-admin :is(.cash-sale-frequent button, .cash-sale-jump, .cash-sale-key) {
+  background: #fff1f5;
+  color: var(--panel-accent);
+  border-color: var(--panel-line);
+}
+.nonitas-admin .cash-sale-frequent svg { color: var(--panel-accent); }
+.nonitas-admin .cash-sale-layout > aside {
+  border-color: var(--panel-line);
+  box-shadow: 0 5px 22px #6113370d;
+}
+.nonitas-admin .cash-sale-layout > aside > h3 span {
+  background: var(--panel-tint);
+  color: var(--panel-deep);
+}
+.nonitas-admin .cash-sale :is(input[type=radio], input[type=checkbox]) { accent-color: var(--panel-accent); }
 .nonitas-admin .admin-content :is(button, a)[class~="bg-[#086bb1]"],
 .nonitas-admin .admin-content :is(button, a)[class~="bg-[#087fc7]"],
 .nonitas-admin :is(.collection-submit, .inventory-submit) {

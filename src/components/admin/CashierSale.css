@@ -1,5 +1,6 @@
 ﻿.admin-theme:has(.cash-sale),
 .admin-theme:has(.cash-sale) .admin-page-header { background: #fff; }
+.register-sale { width: 100%; min-width: 0; }
 .cash-sale { container-type: inline-size; color: #0b2050; max-width: 100rem; }
 .cash-sale-layout { display: grid; gap: 1.5rem; align-items: start; }
 .cash-sale-layout > div { min-width: 0; border: 0; }
@@ -7,7 +8,7 @@
 .cash-sale .sale-category-tabs button { min-height: 44px; }
 .cash-sale .sale-category-tabs [aria-current] { color: #0059bc; border-color: #078fe5; font-weight: 700; }
 .cash-sale-layout > div > label { border: 0; }
-.cash-sale-key { position: absolute; top: 50%; transform: translateY(-50%); right: .65rem; border-radius: .4rem; background: #f1f4f8; padding: .12rem .45rem; font: .78rem system-ui; color: #526582; pointer-events: none; }
+.cash-sale-key { position: absolute; top: 50%; transform: translateY(-50%); right: .65rem; border-radius: .4rem; background: #f1f4f8; padding: .12rem .45rem; font: .78rem system-ui; color: #526582; pointer-events: none; white-space: nowrap; }
 .cash-sale input[placeholder="Buscar producto..."] { padding-right: 4.7rem; }
 .cash-sale-frequent { margin: 1.1rem 0 1.35rem; border: 0; }
 .cash-sale-frequent h3, .cash-sale-selected h4 { font-size: 1rem; font-weight: 700; }
@@ -38,7 +39,7 @@
 .cash-sale-stepper button { min-width: 1.65rem; min-height: 2rem; }
 .cash-sale-jump { margin-bottom: 1rem; }
 @container (min-width: 48rem) {
-  .cash-sale-layout { grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr); }
+  .cash-sale-layout { grid-template-columns: minmax(0, 1fr) clamp(19rem, 35cqi, 29rem); }
   .cash-sale-layout > aside { position: sticky; top: calc(var(--sale-header, 5rem) + .4rem); max-height: calc(100dvh - var(--sale-header, 5rem) - 1rem); overflow-y: auto; }
   .cash-sale-jump { display: none; }
 }
