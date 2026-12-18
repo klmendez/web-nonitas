@@ -128,7 +128,12 @@ export default function AdminLayout({ cashierHome = false, accountLabel, allowed
         <div className="flex shrink-0 items-center gap-1 sm:gap-2"><button type="button" onClick={() => void toggleFullscreen()} aria-label={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"} title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#061d70] hover:bg-[#c6eaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087fc7]">{fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}</button>{(!allowedSections || cashierHome) && <AdminNotifications onNavigate={onChangeSection} />}{onExportCSV && <button type="button" onClick={onExportCSV} className="inline-flex items-center gap-2 px-2 py-2 text-xs font-medium text-[#061d70] hover:text-[#087fc7]"><Download size={16} /><span className="hidden sm:inline">Exportar</span></button>}{accountLabel ? <details className="cash-account"><summary><UserCircle /><span>{accountLabel}</span><ChevronDown size={16}/></summary><div><p>{userEmail}</p><button type="button" onClick={() => void supabase?.auth.signOut()}>Cerrar sesión</button></div></details> : <span className="hidden max-w-48 truncate text-xs text-[#526d80] md:block">{userEmail}</span>}</div>
       </header>
       {fullscreenMessage && <p role="status" className="mx-4 mb-2 text-sm text-[#8a3200]">{fullscreenMessage}</p>}
-      <main className="admin-content px-3 pb-6 pt-1 sm:px-5 lg:px-6">{(!allowedSections || allowedSections.includes("breb")) && <BrebNotices showHistory={activeSection === "breb"} />}{children}</main>
+      <main className="admin-content px-3 pb-6 pt-1 sm:px-5 lg:px-6">
+        <div className="admin-section-content">
+          {(!allowedSections || allowedSections.includes("breb")) && <BrebNotices showHistory={activeSection === "breb"} />}
+          {children}
+        </div>
+      </main>
     </div>
   </div>;
 }

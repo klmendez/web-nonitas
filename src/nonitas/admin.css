@@ -48,6 +48,24 @@
 .nonitas-admin .admin-page-header h1 { color: var(--panel-deep); }
 .nonitas-admin .admin-page-header p { color: var(--panel-muted); }
 .nonitas-admin .admin-page-header svg { color: var(--panel-accent); }
+.nonitas-admin .admin-content,
+.nonitas-admin .admin-section-content {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.nonitas-admin .admin-section-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .75rem;
+}
+.nonitas-admin .admin-section-content > * {
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.nonitas-admin .admin-section-content > [role="status"] { overflow-wrap: anywhere; }
+.nonitas-admin .admin-data-table { max-inline-size: 100%; }
 .nonitas-admin .cash-home { color: var(--panel-ink); }
 .nonitas-admin .cash-welcome {
   min-height: clamp(8.5rem, 18vh, 12rem);
@@ -126,7 +144,7 @@
 .nonitas-admin .nonitas-login-card input { border-color: var(--panel-line); border-radius: .65rem; }
 .nonitas-admin .nonitas-login-card button[type=submit] { background: var(--panel-accent); }
 @media (max-width: 540px) {
-  .nonitas-admin .admin-page-header { gap: .4rem; padding-inline: .65rem; }
+  .nonitas-admin .admin-page-header { gap: .4rem; padding-inline: .65rem; flex-wrap: wrap; }
   .nonitas-admin .admin-page-header h1 { font-size: 1.38rem; }
   .nonitas-admin .admin-page-header p { font-size: .78rem; line-height: 1.25; }
   .nonitas-admin .cash-welcome h2 { font-size: 2rem; }

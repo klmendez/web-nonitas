@@ -1,5 +1,5 @@
 .admin-theme:has(.co-board), .admin-theme:has(.co-board) .admin-page-header {background:#fff}
-.co-board {container-type:inline-size;max-width:100rem;margin:auto;color:#0a2049;display:grid;gap:1.45rem;padding-bottom:2rem}
+.co-board {container-type:inline-size;width:100%;max-width:100rem;margin:auto;color:#0a2049;display:grid;gap:1.45rem;padding-bottom:2rem}
 .co-board, .co-board > section {min-width:0}
 .co-board h2,.co-tools,.co-tools label,.co-tables header,.co-key,.co-table-grid strong,.co-tag,.co-actions,.co-tabs {display:flex;align-items:center}
 .co-board h2 {font-size:clamp(1.1rem,1.6vw,1.6rem);font-weight:700;gap:.55rem}
