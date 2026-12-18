@@ -7,10 +7,12 @@ import {
   X,
   House,
   BookOpen,
+  MapPin,
   ShoppingBag,
+  Star,
   Store,
 } from 'lucide-react'
-import { FaInstagram, FaWhatsapp } from 'react-icons/fa'
+import { FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa'
 import Catalog from './Catalog'
 import { money, products, type Product } from './menu'
 import { cartTotal, loadCart, saveCart, type ItemDetails } from './cart'
@@ -24,13 +26,18 @@ import { sitePath } from '../lib/sitePath'
 
 const instagram = 'https://www.instagram.com/nonitas.panda/'
 const whatsapp = 'https://wa.me/573178088786'
+const tiktok = 'https://www.tiktok.com/@nonitas.panda'
+const address = 'Calle 6A #17-70'
+const map = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${address}, Popayán, Cauca`)}`
 const Reviews = lazy(() => import('../pages/Resenas'))
 const screens = {
   inicio: 'Inicio',
   carta: 'Nuestra carta',
   pedido: 'Mi pedido',
   finalizar: 'Datos del pedido',
+  ubicacion: 'Ubicación',
   resenas: 'Reseñas',
+  redes: 'Redes',
   admin: 'Acceso del equipo',
 }
 type Screen = keyof typeof screens
@@ -158,8 +165,10 @@ function Header({ screen, count }: { screen: Screen; count: number }) {
             </button>
           </div>
           <nav aria-label="Navegación móvil">
-            {(['inicio', 'carta', 'pedido'] as const).map((id, i) => {
-              const Icon = [House, BookOpen, ShoppingBag][i]
+            {([
+              ['inicio', House], ['carta', BookOpen], ['pedido', ShoppingBag],
+              ['ubicacion', MapPin], ['resenas', Star], ['redes', FaInstagram],
+            ] as const).map(([id, Icon]) => {
               return (
                 <a
                   key={id}
@@ -184,15 +193,6 @@ function Header({ screen, count }: { screen: Screen; count: number }) {
             >
               <FaWhatsapp />
               WhatsApp
-            </a>
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setOpen(false)}
-            >
-              <FaInstagram />
-              Instagram
             </a>
           </nav>
           <a className="staff" href={sitePath('admin/')} onClick={() => setOpen(false)}>
@@ -255,35 +255,76 @@ function Home() {
           tu manera.
         </p>
         <nav className="bubbles" aria-label="Accesos rápidos">
-          <a href="#carta">
-            <span>
-              <img src="./nonitas/carta/donitas.webp" alt="" />
+          <a href="#carta" className="bubble bubble-carta">
+            <span className="bubble-art" aria-hidden="true">
+              <img src={sitePath('nonitas/carta/donitas-256.webp')} alt="" width="256" height="256" />
             </span>
             Carta
           </a>
-          <a href="#pedido">
-            <span>
+          <a href="#pedido" className="bubble bubble-pedido">
+            <span className="bubble-art" aria-hidden="true">
               <ShoppingBag />
             </span>
             Mi pedido
           </a>
-          <a href={whatsapp} target="_blank" rel="noreferrer">
-            <span>
+          <a href="#ubicacion" className="bubble bubble-ubicacion">
+            <span className="bubble-art" aria-hidden="true"><MapPin /></span>
+            Ubicación
+          </a>
+          <a href="#resenas" className="bubble bubble-resenas">
+            <span className="bubble-art" aria-hidden="true"><Star /></span>
+            Reseñas
+          </a>
+          <a href={whatsapp} className="bubble bubble-whatsapp" target="_blank" rel="noreferrer">
+            <span className="bubble-art" aria-hidden="true">
               <FaWhatsapp />
             </span>
             WhatsApp
           </a>
-          <a href={instagram} target="_blank" rel="noreferrer">
-            <span>
+          <a href="#redes" className="bubble bubble-redes">
+            <span className="bubble-art" aria-hidden="true">
               <FaInstagram />
+              <FaTiktok className="bubble-social-mark" />
             </span>
-            Instagram
+            Redes
           </a>
         </nav>
       </div>
     </section>
   )
 }
+
+function Visit({ screen }: { screen: 'ubicacion' | 'redes' }) {
+  const locationPage = screen === 'ubicacion'
+  return (
+    <section className="wrap shop-info">
+      <a className="shop-back" href="#inicio"><ArrowRight size={17} aria-hidden="true" /> Inicio</a>
+      <div className="shop-info-layout">
+        <div className="shop-info-photo">
+          <img src={sitePath('nonitas/carta/fresas-medianas.webp')} width="480" height="408" alt="Fresas con crema y toppings de Nonitas Panda" />
+        </div>
+        <div>
+          <h1>{locationPage ? 'Encuéntranos' : 'Nonitas en redes'}</h1>
+          {locationPage ? (
+            <>
+              <address><MapPin size={21} aria-hidden="true" /><span><strong>{address}</strong><br />La Esmeralda, Popayán, Cauca</span></address>
+              <div className="shop-actions">
+                <a className="primary" href={map} target="_blank" rel="noreferrer">Cómo llegar <ArrowRight size={17} aria-hidden="true" /></a>
+                <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" /> Consultar horario</a>
+              </div>
+            </>
+          ) : (
+            <div className="shop-social">
+              <a href={instagram} target="_blank" rel="noreferrer"><FaInstagram aria-hidden="true" /><span><strong>Instagram</strong><small>@nonitas.panda</small></span><ArrowRight size={18} aria-hidden="true" /></a>
+              <a href={tiktok} target="_blank" rel="noreferrer"><FaTiktok aria-hidden="true" /><span><strong>TikTok</strong><small>@nonitas.panda</small></span><ArrowRight size={18} aria-hidden="true" /></a>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Nonitas() {
   const [screen, setScreen] = useState(currentScreen)
   const menuPosition = useRef(0)
@@ -370,6 +411,7 @@ export default function Nonitas() {
           <Checkout {...{ cart, notes, whatsapp, customer, setCustomer }} zones={store.zones} />
         )}
         {screen === 'resenas' && <Suspense fallback={<p className="wrap" role="status">Cargando reseñas…</p>}><Reviews /></Suspense>}
+        {(screen === 'ubicacion' || screen === 'redes') && <Visit screen={screen} />}
         {screen === 'admin' && (
           <section className="empty wrap">
             <LockKeyhole />
@@ -402,9 +444,8 @@ export default function Nonitas() {
       )}
       <footer>
         <div className="wrap foot">
-          <a href={instagram} target="_blank" rel="noreferrer">
-            <FaInstagram /> @nonitas.panda
-          </a>
+          <a href="#ubicacion"><MapPin /> Ubicación</a>
+          <a href="#redes"><FaInstagram /> Redes</a>
           <a href={whatsapp} target="_blank" rel="noreferrer">
             <FaWhatsapp /> 317 808 8786
           </a>
