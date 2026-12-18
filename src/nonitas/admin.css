@@ -1,19 +1,111 @@
 ﻿.nonitas-admin {
-  background: #fff7fa;
-  color: #40212e;
+  --panel-bg: #fff6f7;
+  --panel-ink: #4a2133;
+  --panel-muted: #72505f;
+  --panel-accent: #a62454;
+  --panel-deep: #4b1429;
+  --panel-line: #edd1dc;
+  --panel-tint: #fce6ee;
+  background: var(--panel-bg);
+  color: var(--panel-ink);
 }
-.nonitas-admin .admin-theme,
+.nonitas-admin .admin-theme {
+  background: var(--panel-bg);
+  color: var(--panel-ink);
+  --admin-accent: var(--panel-accent);
+}
+.nonitas-admin .admin-theme > aside {
+  background: linear-gradient(170deg, #551b34, #38111f);
+  color: #fff5f8;
+}
+.nonitas-admin :is(.admin-sidebar-brand, .admin-sidebar-nav) :is(small, p) {
+  color: #f2c3d2;
+}
+.nonitas-admin .admin-sidebar-nav button {
+  color: #f9deea;
+  border-radius: .75rem;
+}
+.nonitas-admin .admin-sidebar-nav button[aria-current="page"] {
+  color: #641a37;
+  background: #fce0eb;
+}
+.nonitas-admin .admin-sidebar-nav button[aria-current="page"] > span[aria-hidden="true"] {
+  background-color: var(--panel-accent);
+}
 .nonitas-admin .admin-page-header {
-  background-color: #fff0f5;
+  background: #fff8f9f2;
+  border-bottom: 1px solid var(--panel-line);
+  align-items: center;
+  margin-bottom: .65rem;
 }
-.nonitas-admin .admin-theme > aside,
-.nonitas-admin [class~="bg-[#061d70]"] {
-  background-color: #55152f;
-}
-.nonitas-admin .admin-page-header h1 {
-  color: #55152f;
+.nonitas-admin .admin-page-header h1,
+.nonitas-admin .cash-welcome h2,
+.nonitas-admin .nonitas-login h1 {
   font-family: var(--display);
+  letter-spacing: -.015em;
 }
-.nonitas-admin > div > div[class*="max-w-md"] {
-  border-radius: 1.25rem;
+.nonitas-admin .admin-page-header h1 { color: var(--panel-deep); }
+.nonitas-admin .admin-page-header p { color: var(--panel-muted); }
+.nonitas-admin .admin-page-header svg { color: var(--panel-accent); }
+.nonitas-admin .cash-home { color: var(--panel-ink); }
+.nonitas-admin .cash-welcome {
+  min-height: clamp(8.5rem, 18vh, 12rem);
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  border: 1px solid var(--panel-line);
+  background: linear-gradient(110deg, #fff0f5, #f8cfdf);
+}
+.nonitas-admin .cash-welcome::before { background: #ffdeea; }
+.nonitas-admin .cash-welcome > div::after { content: none; }
+.nonitas-admin .cash-welcome h2 { font-size: clamp(2rem, 4.4vw, 3.85rem); }
+.nonitas-admin .cash-welcome p { color: var(--panel-muted); }
+.nonitas-admin .cash-welcome img { right: 3%; object-position: center; }
+.nonitas-admin .cash-actions :is(a, button),
+.nonitas-admin .home-shortcut {
+  color: var(--panel-ink);
+  background: #fff;
+  border: 1px solid var(--panel-line);
+  box-shadow: 0 4px 12px #8215420c;
+}
+.nonitas-admin .cash-actions :is(a, button):first-child {
+  color: #fff;
+  background: linear-gradient(135deg, #b62b61, #922047);
+  border-color: transparent;
+}
+.nonitas-admin :is(.cash-action-icon, .home-shortcut-icon, .cash-account summary svg:first-child) {
+  color: var(--panel-accent);
+}
+.nonitas-admin .cash-actions :is(a, button):first-child svg { color: #fff; }
+.nonitas-admin .home-shortcut-icon { background: var(--panel-tint); }
+.nonitas-admin .home-shortcut-section h3 { margin: .5rem 0 .8rem; font-weight: 800; }
+.nonitas-admin :is(.cash-actions a, .cash-actions button, .home-shortcut):hover,
+.nonitas-admin :focus-visible { outline: 2px solid #d45386; outline-offset: 2px; }
+.nonitas-admin .admin-data-table th {
+  background: var(--panel-tint);
+  color: var(--panel-deep);
+}
+.nonitas-admin .admin-data-table tbody tr:hover { background: #fff3f7; }
+.nonitas-admin .admin-content :is(button, a)[class~="bg-[#086bb1]"],
+.nonitas-admin .admin-content :is(button, a)[class~="bg-[#087fc7]"],
+.nonitas-admin :is(.collection-submit, .inventory-submit) {
+  background: var(--panel-accent);
+}
+.nonitas-admin .admin-content :is(button, a)[class~="text-[#087fc7]"] { color: var(--panel-accent); }
+.nonitas-admin .nonitas-login {
+  background: radial-gradient(ellipse at 15% 8%, #f9d5e3, transparent 51%), var(--panel-bg);
+  color: var(--panel-ink);
+}
+.nonitas-admin .nonitas-login-card {
+  border: 1px solid var(--panel-line);
+  border-radius: 1.45rem;
+  background: #fff;
+  box-shadow: 0 20px 70px #61133727;
+}
+.nonitas-admin .nonitas-login-card > div:first-child { background: var(--panel-deep); }
+.nonitas-admin .nonitas-login-card input { border-color: var(--panel-line); border-radius: .65rem; }
+.nonitas-admin .nonitas-login-card button[type=submit] { background: var(--panel-accent); }
+@media (max-width: 540px) {
+  .nonitas-admin .admin-page-header { gap: .4rem; padding-inline: .65rem; }
+  .nonitas-admin .admin-page-header h1 { font-size: 1.38rem; }
+  .nonitas-admin .admin-page-header p { font-size: .78rem; line-height: 1.25; }
+  .nonitas-admin .cash-welcome h2 { font-size: 2rem; }
 }

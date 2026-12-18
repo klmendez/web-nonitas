@@ -6,12 +6,12 @@ También admite pagos QR de Bancolombia enviados por **alertasynotificaciones@ay
 
 ### Activación por la persona que administra el buzón
 
-1. Entra en [Google Apps Script](https://script.google.com/home) con el buzón central elegido por Nonitas Panda y crea un proyecto privado. Copia [Correo.gs](./Correo.gs) y [Nequi.gs](./Nequi.gs) como archivos de secuencia de comandos. En **Configuración del proyecto**, habilita la vista del manifiesto y sustituye su contenido por [appsscript.json](./appsscript.json). El manifiesto activa el servicio avanzado de Gmail. Si usas un proyecto de Google Cloud propio, habilita también la API de Gmail en ese proyecto.
+1. Entra en [Google Apps Script](https://script.google.com/home) con `nonitaspandaweb@gmail.com` y crea un proyecto privado. Copia [Correo.gs](./Correo.gs) y [Nequi.gs](./Nequi.gs) como archivos de secuencia de comandos. En **Configuración del proyecto**, habilita la vista del manifiesto y sustituye su contenido por [appsscript.json](./appsscript.json). El manifiesto activa el servicio avanzado de Gmail. Si usas un proyecto de Google Cloud propio, habilita también la API de Gmail en ese proyecto.
 2. En **Propiedades de la secuencia de comandos**, añade estas propiedades.
 
    | Propiedad | Valor |
    | --- | --- |
-   | `CORREO_CENTRAL_BREB` | Dirección del buzón desde el que se ejecutará el proyecto. |
+   | `CORREO_CENTRAL_BREB` | `nonitaspandaweb@gmail.com`. |
    | `TITULAR_BANCOLOMBIA` | Para activar avisos de Bancolombia, escribe el nombre del titular tal como aparece en la notificación. |
    | `CORREOS_RECEPTORES` | Direcciones personales autorizadas que figuran en el campo **Para** del correo original del banco, separadas por comas. Incluye el correo central si también recibe avisos directos. |
    | `SUPABASE_PUBLISHABLE_KEY` | La clave pública del proyecto Nonitas Panda, la misma que usa la web. |

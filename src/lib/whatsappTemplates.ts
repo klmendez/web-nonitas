@@ -15,7 +15,7 @@ export function buildOrderQuickMessages(order: PedidoFirestore & { id: string })
   const messages: QuickMessage[] = [
     {
       label: '✅ Confirmar pedido',
-      message: `Hola ${nombre}! Confirmamos tu pedido ${codigo} por ${cop(order.total)}${descuentoLinea}. Pago: ${paymentMethodLabel(order.formaPago)}. ¡Gracias por tu compra! 🌶️`,
+      message: `Hola ${nombre}! Confirmamos tu pedido ${codigo} por ${cop(order.total)}${descuentoLinea}. Pago: ${paymentMethodLabel(order.formaPago)}. ¡Gracias por tu compra! 🍩`,
     },
     {
       label: '💳 Recordar pago',
@@ -45,7 +45,7 @@ export function buildClientQuickMessages(client: FirestoreClient): QuickMessage[
     },
     {
       label: '🎂 Cumpleaños',
-      message: `¡Feliz cumpleaños, ${nombre}! 🎂 Tienes un descuento especial esperándote en tu próximo pedido.`,
+      message: `¡Feliz cumpleaños, ${nombre}! 🎂 Te deseamos un día muy dulce de parte de Nonitas Panda.`,
     },
     {
       label: '😋 Reactivación',

@@ -98,17 +98,16 @@ export default function AdminAuth({ children }: AdminAuthProps) {
 
   if (!user) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7eddc] px-4 py-10 text-[#071e55]">
+      <div className="nonitas-login relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[22px] border-[#086bb1]/10" />
         <div className="pointer-events-none absolute -bottom-36 -right-20 h-96 w-96 rounded-full border-[28px] border-[#086bb1]/10" />
-        <div className="relative w-full max-w-md overflow-hidden border border-[#086bb1]/20 bg-[#fffaf0] shadow-[0_24px_80px_rgba(84,32,6,.16)]">
+        <div className="nonitas-login-card relative w-full max-w-md overflow-hidden">
           <div className="bg-[#061d70] px-8 pb-8 pt-9 text-center text-[#fff4dc]">
             <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#c6eaff] bg-[#fff4dc] p-3 shadow-lg">
               <img src={sitePath('nonitas/logo.webp')} alt="Nonitas Panda" className="max-h-full w-auto object-contain" />
             </div>
             <p className="text-[10px] font-semibold uppercase tracking-[.35em] text-[#c6eaff]">Nonitas Panda</p>
             <h1 className="mt-2 font-serif text-3xl">Panel de administración</h1>
-            <p className="mt-2 text-sm text-[#f3dfbd]">Tu cocina, tus pedidos y tu carta en un solo lugar.</p>
           </div>
           <div className="p-7 sm:p-8">
             <div className="mb-6 flex items-center gap-3 border-b border-[#086bb1]/15 pb-4 text-sm text-[#526d80]"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#086bb1] text-white"><Lock size={17} /></span><span>Acceso privado para el equipo de Nonitas Panda</span></div>
