@@ -1,0 +1,19 @@
+﻿.nonitas-admin {
+  background: #fff7fa;
+  color: #40212e;
+}
+.nonitas-admin .admin-theme,
+.nonitas-admin .admin-page-header {
+  background-color: #fff0f5;
+}
+.nonitas-admin .admin-theme > aside,
+.nonitas-admin [class~="bg-[#061d70]"] {
+  background-color: #55152f;
+}
+.nonitas-admin .admin-page-header h1 {
+  color: #55152f;
+  font-family: var(--display);
+}
+.nonitas-admin > div > div[class*="max-w-md"] {
+  border-radius: 1.25rem;
+}

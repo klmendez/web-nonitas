@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff9f6" />
+    <meta
+      name="description"
+      content="Elige tus postres de Nonitas Panda, personaliza tus toppings y arma tu pedido por WhatsApp."
+    />
+    <link rel="icon" href="/nonitas/logo.webp" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/nonitas/baloo-2.woff2"
+      crossorigin
+    />
+    <link rel="preload" as="font" type="font/woff2" href="/nonitas/nunito.woff2" crossorigin />
+    <title>Nonitas Panda | Postres y donitas</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      #root[inert] {
+        visibility: hidden;
+      }
+      #welcome {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #fff9f6;
+        color: #962050;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        font: 700 1rem system-ui;
+        touch-action: none;
+      }
+      #welcome img {
+        mix-blend-mode: multiply;
+        clip-path: polygon(0 0, 100% 0, 100% 93%, 62% 93%, 62% 100%, 0 100%);
+      }
+      #welcome:after {
+        content: '';
+        height: 4px;
+        border-radius: 4px;
+        background: #cb235d;
+        width: 100%;
+        animation: load 2s ease-out;
+        transform-origin: left;
+      }
+      @keyframes load {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #welcome:after {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="welcome" role="status">
+      <img
+        src="/nonitas/logo.webp"
+        width="130"
+        height="169"
+        alt="Nonitas Panda"
+        fetchpriority="high"
+      />
+      <p>Preparando tu carta…</p>
+      <noscript
+        >Activa JavaScript para ver la carta o
+        <a href="https://wa.me/573178088786">escríbenos por WhatsApp</a
+        >.</noscript
+      >
+    </div>
+    <div id="root" inert aria-hidden="true"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
