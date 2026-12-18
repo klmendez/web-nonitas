@@ -9,6 +9,7 @@
 
 .admin-theme:has(.order-columns), .admin-content:has(.order-columns) { overflow-x: clip; }
 .order-workspace, .cashier-detail { container-type: inline-size; }
+.cashier-detail { width: 100%; }
 .order-columns { gap: clamp(1rem, 2vw, 2rem); }
 .order-flow { display: grid; gap: 1rem; min-width: 0; }
 .cashier-detail-heading { border-bottom: 1px solid #dbe5ef; margin-bottom: 1rem; }
