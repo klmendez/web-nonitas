@@ -282,14 +282,9 @@ function Visit({ screen }: { screen: 'ubicacion' | 'redes' }) {
   return (
     <section className="wrap shop-info">
       <a className="shop-back" href="#inicio"><ArrowRight size={17} aria-hidden="true" /> Inicio</a>
-      <div className="shop-info-layout">
-        <div className="shop-info-photo">
-          <img src={sitePath('nonitas/carta/fresas-medianas.webp')} width="480" height="408" alt="Fresas con crema y toppings de Nonitas Panda" />
-        </div>
-        <div>
+      <div className="shop-info-card">
           <h1>{locationPage ? 'Encuéntranos' : 'Nonitas en redes'}</h1>
           {locationPage ? (
-            <>
               <div className="shop-locations">
                 {locations.map(({ name, detail, mapPlace }) => (
                   <section className="shop-location" key={name}>
@@ -307,17 +302,13 @@ function Visit({ screen }: { screen: 'ubicacion' | 'redes' }) {
                   </section>
                 ))}
               </div>
-              <div className="shop-actions">
-                <a className="secondary" href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" /> Domicilios por WhatsApp</a>
-              </div>
-            </>
           ) : (
             <div className="shop-social">
               <a href={instagram} target="_blank" rel="noreferrer"><FaInstagram aria-hidden="true" /><span><strong>Instagram</strong><small>@nonitas.panda</small></span><ArrowRight size={18} aria-hidden="true" /></a>
               <a href={tiktok} target="_blank" rel="noreferrer"><FaTiktok aria-hidden="true" /><span><strong>TikTok</strong><small>@nonitas.panda</small></span><ArrowRight size={18} aria-hidden="true" /></a>
+              <a href={whatsapp} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" /><span><strong>WhatsApp</strong><small>317 808 8786</small></span><ArrowRight size={18} aria-hidden="true" /></a>
             </div>
           )}
-        </div>
       </div>
     </section>
   )

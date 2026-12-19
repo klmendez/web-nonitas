@@ -15,9 +15,12 @@ import {
   normalizeMobile,
   prepareReference,
   rememberProfile,
+  sameAddress,
+  withPhone,
   type Customer,
 } from './checkoutData'
 import { deliveryFee, findDeliveryZone } from './delivery'
+import NeighborhoodField from './NeighborhoodField'
 import type { Barrio } from '../data/barrios'
 import { supabase } from '../lib/supabase'
 import { submissionIdentity } from '../lib/submission'
@@ -69,7 +72,6 @@ export default function Checkout({
 
   function update<K extends keyof Customer>(key: K, value: Customer[K]) {
     setCustomer((current) => ({ ...current, [key]: value }))
-    if (key === 'phone') setError('')
   }
 
   async function prepare(event: React.FormEvent<HTMLFormElement>) {
@@ -250,22 +252,16 @@ export default function Checkout({
                 placeholder="300 123 4567"
                 value={customer.phone}
                 aria-invalid={!!error && !isMobile(phone)}
-                onChange={(event) => update('phone', event.target.value)}
+                onChange={(event) => {
+                  const { value } = event.target
+                  setCustomer((current) => withPhone(current, value))
+                  setError('')
+                }}
               />
               {profile && (
-                <button
-                  className="use-profile"
-                  type="button"
-                  onClick={() =>
-                    setCustomer((current) => ({
-                      ...current,
-                      ...profile,
-                      remember: true,
-                    }))
-                  }
-                >
-                  Usar mis datos guardados
-                </button>
+                <p className="known-customer" role="status">
+                  <Check size={17} aria-hidden="true" /> Completamos los datos que guardaste.
+                </p>
               )}
               <label htmlFor="checkout-name">Nombre y apellido</label>
               <input
@@ -304,29 +300,31 @@ export default function Checkout({
               </div>
               {delivery && (
                 <>
-                  <label htmlFor="checkout-neighborhood">Barrio</label>
-                  <input
-                    id="checkout-neighborhood"
-                    required
-                    maxLength={100}
-                    list={zones.length ? 'nonitas-zones' : undefined}
-                    placeholder="Busca tu barrio"
-                    value={customer.neighborhood}
-                    onChange={(event) =>
-                      update('neighborhood', event.target.value)
-                    }
-                  />
-                  {!!zones.length && (
-                    <datalist id="nonitas-zones">
-                      {zones.map((zone) => (
-                        <option
-                          key={zone.id}
-                          value={zone.name}
-                          label={zone.price === null ? 'Por confirmar' : money(zone.price)}
-                        />
+                  {!!profile?.addresses.length && (
+                    <div className="saved-addresses" role="radiogroup" aria-label="Direcciones guardadas">
+                      {profile.addresses.map((saved) => (
+                        <label key={[saved.neighborhood, saved.address].join('|')}>
+                          <input
+                            type="radio"
+                            name="saved-address"
+                            checked={sameAddress(saved, customer)}
+                            onChange={() => setCustomer((current) => ({ ...current, ...saved }))}
+                          />
+                          <span><b>{saved.address}</b>{saved.neighborhood}</span>
+                        </label>
                       ))}
-                    </datalist>
+                      <label>
+                        <input
+                          type="radio"
+                          name="saved-address"
+                          checked={!profile.addresses.some((saved) => sameAddress(saved, customer))}
+                          onChange={() => setCustomer((current) => ({ ...current, neighborhood: '', address: '', reference: '' }))}
+                        />
+                        <span><b>Otra dirección</b></span>
+                      </label>
+                    </div>
                   )}
+                  <NeighborhoodField value={customer.neighborhood} onChange={(value) => update('neighborhood', value)} zones={zones} />
                   <label htmlFor="checkout-address">Dirección</label>
                   <input
                     id="checkout-address"
@@ -356,7 +354,7 @@ export default function Checkout({
                 checked={customer.remember}
                 onChange={(event) => update('remember', event.target.checked)}
               />{' '}
-              Recordar mis datos en este dispositivo
+              Recordar mis datos en este celular o computador
             </label>
           </div>
           <aside className="checkout-summary" aria-label="Resumen de entrega">

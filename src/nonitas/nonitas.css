@@ -268,25 +268,30 @@ footer {
   height: 1.05rem;
   color: var(--berry);
 }
-/* Home */
+/* Inicio: cabe en una pantalla; la foto ocupa el alto que sobra. */
 .home {
   display: grid;
-  align-content: center;
+  grid-template: minmax(6rem, 1fr) auto / minmax(0, 1fr);
   justify-items: center;
   text-align: center;
-  gap: clamp(1rem, 3vh, 2rem);
-  padding-block: clamp(1.25rem, 4vh, 3.25rem);
+  gap: clamp(0.5rem, 2svh, 1.5rem);
+  padding-block: clamp(0.6rem, 2.2svh, 2rem);
 }
 .portrait {
   position: relative;
-  width: min(84%, 25rem, 43vh);
+  height: 100%;
+  max-height: min(30rem, 72vw);
+  max-width: 92%;
+  aspect-ratio: 5 / 4;
   align-self: center;
 }
 .portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   border-radius: 52% 48% 47% 53% / 49% 48% 52% 51%;
-  position: relative;
   transform: rotate(2deg);
 }
 .portrait::before {
@@ -315,7 +320,6 @@ footer {
 .intro {
   min-width: 0;
   width: 100%;
-  container-type: inline-size;
 }
 .eyebrow {
   font-size: 0.76rem;
@@ -327,9 +331,9 @@ footer {
   justify-content: center;
 }
 .home h1 {
-  font-size: clamp(2.55rem, 11.7vw, 4rem);
+  font-size: clamp(1.9rem, min(11.7vw, 6.6svh), 4rem);
   line-height: 0.98;
-  margin: 0.75rem 0;
+  margin: clamp(0.3rem, 1.2svh, 0.75rem) 0;
 }
 .home em {
   color: var(--pink);
@@ -343,39 +347,33 @@ footer {
 }
 .bubbles {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.75rem 0.25rem;
-  max-width: 23rem;
-  margin: clamp(1rem, 3.6vh, 2rem) auto 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.15rem;
+  max-width: 30rem;
+  margin: clamp(0.6rem, 2.2svh, 2rem) auto 0;
 }
 .bubble {
-  grid-column: span 2;
   display: grid;
   justify-items: center;
   gap: 0.12rem;
   min-width: 0;
-  padding: 0 0.12rem 0.25rem;
   border-radius: 0.8rem;
-  font-size: clamp(0.79rem, 3vw, 0.95rem);
+  font-size: clamp(0.68rem, 3.1vw, 0.95rem);
   font-weight: 900;
 }
-.bubble:nth-child(4) { grid-column: 2 / span 2; }
-.bubble:nth-child(5) { grid-column: 4 / span 2; }
 .bubble-art {
   inline-size: min(100%, 5.7rem);
   height: auto;
   transition: transform 0.25s ease;
 }
-@container (min-width: 24rem) {
-  .bubbles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    max-width: 30rem;
-  }
-  .bubbles .bubble { grid-column: auto; }
+/* El menú ya tiene estos enlaces; el espacio es para la barra «Mi pedido». */
+@media (max-width: 47.49rem), (max-height: 32rem) {
+  #root:has(.home) footer { display: none; }
+  .home { margin-bottom: 4.35rem; }
 }
 .shop-info {
-  max-width: 59rem;
-  padding-block: clamp(1.5rem, 5vw, 4rem);
+  max-width: 44rem;
+  padding-block: clamp(0.75rem, 3vw, 2.5rem);
 }
 .shop-back {
   display: inline-flex;
@@ -386,27 +384,11 @@ footer {
   color: var(--berry);
 }
 .shop-back svg { transform: rotate(180deg); }
-.shop-info-layout {
-  display: grid;
-  align-items: center;
-  gap: clamp(1rem, 4vw, 2.5rem);
+.shop-info-card {
   padding: clamp(1.25rem, 5vw, 3rem);
   border: 1px solid var(--line);
   border-radius: clamp(1.25rem, 3vw, 2.25rem);
   background: #fff1f4;
-}
-.shop-info-photo {
-  display: grid;
-  place-items: center;
-  border-radius: 49% 51% 53% 47% / 52% 46% 54% 48%;
-  background: #ffdae5;
-  width: min(100%, 17rem);
-  justify-self: center;
-}
-.shop-info-photo img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 0.55rem 0.5rem #52213735);
 }
 .shop-info h1 {
   font-size: clamp(2.25rem, 6.5vw, 4rem);
@@ -441,34 +423,27 @@ footer {
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
-.shop-actions,
 .shop-social {
   display: grid;
-  justify-items: start;
   gap: 0.75rem;
   margin-top: 1.2rem;
 }
-.shop-actions .secondary,
 .shop-social a {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  padding: 0.55rem 0.85rem;
+  gap: 0.75rem;
+  min-height: 3.8rem;
+  padding: 0.55rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   background: #fffaf7;
   color: var(--berry);
 }
-.shop-social a {
-  width: min(100%, 21rem);
-  min-height: 3.8rem;
-}
+.shop-social a > svg:first-child { width: 1.5rem; height: 1.5rem; }
 .shop-social span { flex: 1; }
 .shop-social small { display: block; color: var(--muted); }
 @media (min-width: 40rem) {
-  .shop-info-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-  .shop-actions { display: flex; flex-wrap: wrap; }
+  .shop-locations { grid-template-columns: 1fr 1fr; }
 }
 /* Catalog */
 .page {
@@ -799,13 +774,16 @@ button:disabled {
   (min-width: 60rem),
   (min-width: 35rem) and (max-height: 32rem) {
   .home {
-    grid-template-columns: 48% 49%;
+    grid-template: minmax(0, 1fr) / 48% 49%;
+    align-items: center;
     justify-content: space-between;
     text-align: left;
   }
   .portrait {
     grid-area: 1/2;
-    width: 100%;
+    height: auto;
+    max-height: none;
+    width: min(100%, (100svh - 18rem) * 1.25);
   }
   .intro {
     grid-area: 1/1;
@@ -815,8 +793,8 @@ button:disabled {
     justify-content: flex-start;
   }
   .home h1 {
-    font-size: clamp(3.4rem, 6.15vw, 5.15rem);
-    margin: 1.2rem 0;
+    font-size: clamp(1.8rem, min(6.15vw, 9.2svh), 5.15rem);
+    margin: clamp(0.4rem, 2svh, 1.2rem) 0;
   }
   .intro p {
     margin: 0;
@@ -824,13 +802,8 @@ button:disabled {
   .bubbles {
     margin-inline: 0;
   }
-}
-@media (min-width: 47.5rem) and (max-width: 59.99rem) and (orientation: portrait) {
-  .portrait {
-    width: min(68%, 46vh);
-  }
-  .home {
-    gap: 2rem;
+  .bubble-art {
+    inline-size: min(100%, 5.7rem, 13svh);
   }
 }
 @media (min-width: 47.5rem) {
@@ -854,31 +827,30 @@ button:disabled {
     --compact: 3.5rem;
   }
   .home {
-    padding-block: 1rem;
-  }
-  .home h1 {
-    font-size: clamp(2.1rem, 5.7vw, 3.2rem);
-    margin: 0.6rem 0;
+    padding-block: 0.4rem;
   }
   .home .intro p {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
   .bubbles {
-    gap: 0.25rem;
-    margin-top: 0.8rem;
+    margin-top: 0.5rem;
   }
   .bubble-art {
-    inline-size: 3.4rem;
+    inline-size: 2.9rem;
   }
   .bubbles a {
     font-size: 0.72rem;
-    gap: 0.3rem;
-  }
-  .portrait {
-    max-width: 60vh;
   }
   .summary {
     position: static;
+  }
+}
+@media (min-width: 35rem) and (max-height: 32rem) {
+  .portrait {
+    width: min(100%, (100svh - 11rem) * 1.25);
+  }
+  .eyebrow {
+    display: none;
   }
 }
 @media (hover: hover) {
