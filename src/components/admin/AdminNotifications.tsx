@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Volume2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { sitePath } from '../../lib/sitePath';
+import { Segmented } from './ui/controls';
 import { supabase } from '../../lib/supabase';
 import { cop } from '../../lib/format';
 import type { AdminSection } from './AdminLayout';
@@ -30,7 +32,7 @@ export default function AdminNotifications({ onNavigate }: { onNavigate: (sectio
     const context = audio.current;
     if (!context || context.state !== 'running') throw new Error('Sonido no activado');
     try {
-      soundBuffer.current ??= fetch('/audio/notificacion-pedido.mp3').then(response => {
+      soundBuffer.current ??= fetch(sitePath('audio/notificacion-pedido.mp3')).then(response => {
         if (!response.ok) throw new Error('No se pudo cargar el sonido.');
         return response.arrayBuffer();
       }).then(buffer => context.decodeAudioData(buffer));
@@ -112,14 +114,38 @@ export default function AdminNotifications({ onNavigate }: { onNavigate: (sectio
     readRef.current = next; setRead(next);
     try { if (storageKey) localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* La marca se conserva mientras la pestaña esté abierta. */ }
   };
-  const go = (section: AdminSection) => { setOpen(false); if (window.location.pathname !== '/admin') navigate(`/admin?seccion=${section}`); else onNavigate(section); };
-  const rows = orders;
-  return <div className="relative"><button type="button" onClick={() => setOpen(value => !value)} aria-label={`Notificaciones: ${unread} sin leer`} aria-expanded={open} className="relative p-2 text-[#4b1429]"><Bell size={19} />{unread > 0 && <span className="absolute right-0 top-0 rounded-full bg-[#a62454] px-1 text-[10px] leading-4 text-white">{unread > 99 ? '99+' : unread}</span>}</button>
-    {open && <section aria-label="Notificaciones" className="absolute right-0 top-full z-50 w-80 max-w-[88vw] border border-[#edd1dc] bg-[#fff1f5] p-4 shadow-lg"><div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Notificaciones</h2><button type="button" onClick={() => void enableSound()} className="inline-flex items-center gap-1 text-xs text-[#a62454]"><Volume2 size={15} />{soundEnabled ? 'Sonido activo' : 'Activar sonido'}</button></div>
-      <div role="tablist" className="mt-3 flex gap-3 border-b border-[#edd1dc]">{([{id:'pedidos', label:`Pedidos (${unreadOrders})`},{id:'inventario',label:`Inventario (${stock.length})`}] as const).map(item => <button key={item.id} role="tab" aria-selected={tab === item.id} type="button" onClick={() => setTab(item.id)} className={`border-b-2 py-2 text-xs ${tab === item.id ? 'border-[#a62454] font-semibold' : 'border-transparent text-[#72505f]'}`}>{item.label}</button>)}</div>
-      <p className="mt-2 text-[11px] text-[#72505f]">El sonido avisa pedidos nuevos mientras el panel está abierto.</p>
-      {loading && <p className="mt-3 text-xs">Cargando…</p>}{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
-      {tab !== 'inventario' ? <><div className="max-h-60 overflow-y-auto">{rows.map(row => <button key={row.id} type="button" onClick={() => { markRead(tab); go('pedidos'); }} className="block w-full border-b border-[#e5d6bf] py-2 text-left text-xs"><span className="block font-medium">{!read[tab].includes(row.id) && <span aria-label="Sin leer">● </span>}{row.label}</span><span className="text-[#72505f]">{row.detail} · {new Date(row.created_at).toLocaleString('es-CO', {timeZone:'America/Bogota'})}</span></button>)}{!loading && !rows.length && <p className="py-4 text-xs text-[#72505f]">No hay {tab} recientes.</p>}</div>{rows.length > 0 && <button type="button" onClick={() => markRead(tab)} className="mt-3 text-xs font-semibold text-[#a62454] underline">Marcar como vistas</button>}</> : <><div className="max-h-52 overflow-y-auto">{stock.map(item => <p key={item.id} className="border-b border-[#e5d6bf] py-2 text-xs">{item.name} · {Number(item.quantity)} {item.unit} (mínimo {Number(item.minimum_quantity)})</p>)}{!loading && !stock.length && <p className="py-4 text-xs text-[#72505f]">No hay insumos por debajo del mínimo.</p>}</div><button type="button" onClick={() => go('inventario')} className="mt-3 text-xs font-semibold text-[#a62454] underline">Ir a inventario</button></>}
+  const go = (section: AdminSection) => { setOpen(false); onNavigate(section); };
+  return <div className="panel-bell"
+    onKeyDown={event => { if (event.key === 'Escape' && open) { setOpen(false); event.currentTarget.querySelector('button')?.focus(); } }}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+    <button type="button" className="panel-icon" onClick={() => setOpen(value => !value)} aria-label={`Notificaciones: ${unread} sin leer`} aria-expanded={open}>
+      <Bell size={21} />{unread > 0 && <span>{unread > 99 ? '99+' : unread}</span>}
+    </button>
+    {open && <section aria-label="Notificaciones" className="panel-popover" tabIndex={-1}>
+      <header><h2 className="panel-title">Notificaciones</h2>
+        <button type="button" className="panel-text" onClick={() => void enableSound()}><Volume2 size={17} aria-hidden />{soundEnabled ? 'Probar sonido' : 'Activar sonido'}</button></header>
+      <Segmented variant="tabs" label="Tipo de notificación" value={tab} change={setTab} options={[
+        { id: 'pedidos', label: 'Pedidos', count: unreadOrders }, { id: 'inventario', label: 'Inventario', count: stock.length },
+      ]} />
+      {loading && <p role="status" className="panel-note">Cargando…</p>}
+      {error && <p role="alert" className="panel-alert" data-kind="error">{error}</p>}
+      {tab === 'pedidos' ? <>
+        <ul className="panel-list">{orders.slice(0, 12).map(row => <li key={row.id}>
+          <button type="button" onClick={() => { markRead('pedidos'); setOpen(false); navigate('/admin/pedido/' + row.id); }}>
+            <strong>{row.label}</strong>{!read.pedidos.includes(row.id) && <span className="panel-badge" data-tone="accent">Nuevo</span>}
+            <small>{row.detail} · {new Date(row.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' })}</small>
+          </button>
+        </li>)}</ul>
+        {!loading && !orders.length && <p className="panel-note">No hay pedidos recientes.</p>}
+        <div className="panel-toolbar">
+          {unread > 0 && <button type="button" className="panel-text" onClick={() => markRead('pedidos')}>Marcar como vistas</button>}
+          <button type="button" className="panel-text panel-push" onClick={() => go('pedidos')}>Ver pedidos</button>
+        </div>
+      </> : <>
+        <ul className="panel-list">{stock.slice(0, 12).map(item => <li key={item.id}><span>{item.name}<small>Mínimo {Number(item.minimum_quantity)} {item.unit}</small></span><strong>{Number(item.quantity)}</strong></li>)}</ul>
+        {!loading && !stock.length && <p className="panel-note">No hay productos por debajo del mínimo.</p>}
+        <button type="button" className="panel-text" onClick={() => go('inventario')}>Ver inventario</button>
+      </>}
     </section>}
   </div>;
 }

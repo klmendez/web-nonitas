@@ -1,0 +1,18 @@
+/* Compartido por la tienda y el panel: solo fuentes y variables, sin reglas sobre etiquetas. */
+@font-face {
+  font-family: Nunito;
+  src: url('/nonitas/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Baloo;
+  src: url('/nonitas/baloo-2.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root {
+  --display: Baloo, Nunito, sans-serif;
+  --safe: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}

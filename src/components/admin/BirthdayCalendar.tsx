@@ -1,197 +1,57 @@
-import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Cake, Phone } from 'lucide-react';
-import type { FirestoreClient } from '../../services/clientService';
-import { monthName, daysUntilNextBirthday } from '../../lib/birthday';
-import { buildClientQuickMessages } from '../../lib/whatsappTemplates';
-import WhatsAppQuickSend from './WhatsAppQuickSend';
+import { useMemo, useState } from 'react'
+import { Cake, ChevronLeft, ChevronRight } from 'lucide-react'
+import { daysUntilNextBirthday, formatBirthdayLabel, monthName } from '../../lib/birthday'
+import { buildClientQuickMessages } from '../../lib/whatsappTemplates'
+import type { FirestoreClient } from '../../services/clientService'
+import { EmptyState } from './AdminState'
+import { Badge } from './ui/controls'
+import WhatsAppQuickSend from './WhatsAppQuickSend'
 
-const WEEKDAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const weekdays = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']]
+const pad = (value: number) => String(value).padStart(2, '0')
 
-function pad(n: number) {
-  return String(n).padStart(2, '0');
+function ClientRow({ client, detail }: { client: FirestoreClient; detail: React.ReactNode }) {
+  return <li><div><strong>{client.nombres}</strong><small>{client.celular}</small></div>{detail}<WhatsAppQuickSend phone={client.celular} templates={buildClientQuickMessages(client)} /></li>
 }
 
-type DayCell = { date: number; monthDayKey: string } | null;
+export default function BirthdayCalendar({ clients }: { clients: FirestoreClient[] }) {
+  const today = new Date()
+  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
+  const [selected, setSelected] = useState('')
+  const people = useMemo(() => clients.filter(client => client.fechaNacimiento)
+    .map(client => ({ client, key: client.fechaNacimiento!.slice(-5), days: daysUntilNextBirthday(client.fechaNacimiento!.slice(-5)) }))
+    .sort((a, b) => a.days - b.days), [clients])
+  const move = (next: Date) => { setMonth(next); setSelected('') }
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  const blanks = (month.getDay() + 6) % 7
+  const shown = selected ? people.filter(person => person.key === selected) : people.slice(0, 15)
 
-function buildMonthGrid(year: number, monthIndex0: number): DayCell[] {
-  const firstWeekdayMon0 = (new Date(year, monthIndex0, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(year, monthIndex0 + 1, 0).getDate();
-
-  const cells: DayCell[] = [];
-  for (let i = 0; i < firstWeekdayMon0; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) {
-    cells.push({ date: d, monthDayKey: `${pad(monthIndex0 + 1)}-${pad(d)}` });
-  }
-  while (cells.length % 7 !== 0) cells.push(null);
-  return cells;
-}
-
-interface BirthdayCalendarProps {
-  clients: FirestoreClient[];
-}
-
-export default function BirthdayCalendar({ clients }: BirthdayCalendarProps) {
-  const today = new Date();
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth()); // 0-11
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-
-  const clientsWithBirthday = useMemo(
-    () => clients.filter((c) => !!c.fechaNacimiento),
-    [clients]
-  );
-
-  const byMonthDay = useMemo(() => {
-    const map: Record<string, FirestoreClient[]> = {};
-    for (const c of clientsWithBirthday) {
-      const key = c.fechaNacimiento!;
-      if (!map[key]) map[key] = [];
-      map[key].push(c);
-    }
-    return map;
-  }, [clientsWithBirthday]);
-
-  const upcoming = useMemo(() => {
-    return clientsWithBirthday
-      .map((c) => ({ client: c, days: daysUntilNextBirthday(c.fechaNacimiento!) }))
-      .sort((a, b) => a.days - b.days)
-      .slice(0, 15);
-  }, [clientsWithBirthday]);
-
-  const grid = useMemo(() => buildMonthGrid(viewYear, viewMonth), [viewYear, viewMonth]);
-
-  const goToMonth = (delta: number) => {
-    let m = viewMonth + delta;
-    let y = viewYear;
-    if (m < 0) { m = 11; y -= 1; }
-    if (m > 11) { m = 0; y += 1; }
-    setViewMonth(m);
-    setViewYear(y);
-    setSelectedKey(null);
-  };
-
-  const goToToday = () => {
-    setViewYear(today.getFullYear());
-    setViewMonth(today.getMonth());
-    setSelectedKey(null);
-  };
-
-  const selectedClients = selectedKey ? byMonthDay[selectedKey] || [] : [];
-
-  return (
-    <div className="grid items-start grid-cols-1 md:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] gap-5">
-      {/* Calendario */}
-      <div className="border-t border-[#a62454]/20 pt-3">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-black">
-            {monthName(viewMonth + 1)} {viewYear}
-          </h3>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={goToToday}
-              className="px-2.5 py-1 text-xs font-medium text-gray-500 border border-gray-200 rounded hover:bg-gray-50 mr-1"
-            >
-              Hoy
-            </button>
-            <button onClick={() => goToMonth(-1)} className="p-1.5 rounded hover:bg-gray-100 text-gray-500">
-              <ChevronLeft size={18} />
-            </button>
-            <button onClick={() => goToMonth(1)} className="p-1.5 rounded hover:bg-gray-100 text-gray-500">
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 mb-1">
-          {WEEKDAY_LABELS.map((w) => (
-            <div key={w} className="text-center text-[11px] font-semibold text-gray-400 uppercase py-1">
-              {w}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {grid.map((cell, idx) => {
-            if (!cell) return <div key={idx} className="h-10" />;
-            const birthdayClients = byMonthDay[cell.monthDayKey] || [];
-            const hasBirthday = birthdayClients.length > 0;
-            const isTodayCell =
-              viewYear === today.getFullYear() && viewMonth === today.getMonth() && cell.date === today.getDate();
-            const isSelected = selectedKey === cell.monthDayKey;
-
-            return (
-              <button
-                key={idx}
-                onClick={() => setSelectedKey(hasBirthday ? cell.monthDayKey : null)}
-                disabled={!hasBirthday}
-                className={[
-                  'h-10 flex flex-col items-center justify-center relative text-sm transition',
-                  isSelected ? 'ring-2 ring-rojo' : '',
-                  isTodayCell ? 'bg-rojo-light font-semibold text-rojo' : hasBirthday ? 'bg-amber-50 hover:bg-amber-100 cursor-pointer' : 'text-gray-600',
-                ].join(' ')}
-              >
-                <span>{cell.date}</span>
-                {hasBirthday && (
-                  <span className="absolute bottom-1 flex items-center gap-0.5 text-[10px]">
-                    🎂{birthdayClients.length > 1 ? birthdayClients.length : ''}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {selectedKey && (
-          <div className="mt-4 border-t border-gray-100 pt-3">
-            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-              Cumpleaños el {selectedKey.split('-')[1]} de {monthName(Number(selectedKey.split('-')[0]))}
-            </div>
-            <div className="space-y-2">
-              {selectedClients.map((c) => (
-                <div key={c.celular} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-gray-900 truncate">{c.nombres}</div>
-                    <div className="flex items-center gap-1 text-xs text-gray-400">
-                      <Phone size={10} /> {c.celular}
-                    </div>
-                  </div>
-                  <WhatsAppQuickSend phone={c.celular} templates={buildClientQuickMessages(c)} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+  if (!people.length) return <EmptyState>Ningún cliente tiene fecha de cumpleaños guardada. Agrégala al editar su ficha en Clientes.</EmptyState>
+  return <div className="birthdays">
+    <section className="panel-card" aria-labelledby="birthdays-month">
+      <div className="panel-toolbar mb-2">
+        <h2 id="birthdays-month" className="panel-title panel-grow first-letter:uppercase" aria-live="polite">{monthName(month.getMonth() + 1)} {month.getFullYear()}</h2>
+        <button type="button" className="panel-text" onClick={() => move(new Date(today.getFullYear(), today.getMonth(), 1))}>Hoy</button>
+        <button type="button" className="panel-icon" aria-label="Mes anterior" onClick={() => move(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={20} /></button>
+        <button type="button" className="panel-icon" aria-label="Mes siguiente" onClick={() => move(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={20} /></button>
       </div>
-
-      {/* Próximos cumpleaños */}
-      <div className="border-t border-[#a62454]/20 pt-3">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 uppercase tracking-wide">
-          <Cake size={16} /> Próximos cumpleaños
-        </h3>
-
-        {upcoming.length === 0 ? (
-          <div className="text-sm text-gray-400 text-center py-8">
-            Ningún cliente tiene fecha de cumpleaños guardada todavía.
-          </div>
-        ) : (
-          <div className="space-y-2 max-h-[520px] overflow-y-auto">
-            {upcoming.map(({ client, days }) => (
-              <div key={client.celular} className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900 truncate">
-                    {client.nombres}
-                    {days === 0 && <span title="¡Hoy!">🎂</span>}
-                  </div>
-                  <div className="text-xs text-gray-400">
-                    {days === 0 ? '¡Hoy!' : days === 1 ? 'Mañana' : `En ${days} días`}
-                  </div>
-                </div>
-                <WhatsAppQuickSend phone={client.celular} templates={buildClientQuickMessages(client)} />
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="birthdays-month">
+        {weekdays.map(([short, name]) => <span key={name}><abbr className="no-underline" title={name}>{short}</abbr></span>)}
+        {Array.from({ length: blanks }, (_, index) => <p key={'b' + index} />)}
+        {Array.from({ length: days }, (_, index) => {
+          const key = `${pad(month.getMonth() + 1)}-${pad(index + 1)}`
+          const count = people.filter(person => person.key === key).length
+          const current = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth() && index + 1 === today.getDate() ? 'date' as const : undefined
+          return count ? <button key={key} type="button" aria-current={current} aria-pressed={selected === key} aria-label={`${formatBirthdayLabel(key)}: ${count} ${count === 1 ? 'cumpleaños' : 'cumpleaños'}`} onClick={() => setSelected(selected === key ? '' : key)}>{index + 1}<Cake size={13} aria-hidden /></button>
+            : <p key={key} aria-current={current}>{index + 1}</p>
+        })}
       </div>
-    </div>
-  );
+    </section>
+    <section className="panel-card" aria-labelledby="birthdays-list">
+      <div className="panel-toolbar"><h2 id="birthdays-list" className="panel-title panel-grow">{selected ? 'Cumpleaños del ' + formatBirthdayLabel(selected) : 'Próximos cumpleaños'}</h2>
+        {selected && <button type="button" className="panel-text" onClick={() => setSelected('')}>Ver próximos</button>}</div>
+      <ul className="panel-list">{shown.map(({ client, key, days: left }) => <ClientRow key={client.celular} client={client}
+        detail={left === 0 ? <Badge tone="accent">¡Hoy!</Badge> : <span className="panel-note text-right">{formatBirthdayLabel(key)}<br />{left === 1 ? 'Mañana' : `En ${left} días`}</span>} />)}</ul>
+    </section>
+  </div>
 }

@@ -1,9 +1,9 @@
-type CreationDate = Date | { toMillis(): number } | null;
+type CreationDate = string | Date | { toMillis(): number } | null;
 
 export function newestProductsFirst<T extends { createdAt?: CreationDate }>(products: T[]): T[] {
   const createdMillis = (product: T) => {
     const value = product.createdAt;
-    const millis = value instanceof Date ? value.getTime() : value?.toMillis() ?? 0;
+    const millis = typeof value === 'string' ? Date.parse(value) : value instanceof Date ? value.getTime() : value?.toMillis() ?? 0;
     return Number.isFinite(millis) ? millis : 0;
   };
 

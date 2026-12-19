@@ -1,54 +1,91 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase';
-import { cop } from '../../lib/format';
-import { bogotaToday, periodDates, type AdminPeriod } from '../../lib/adminPeriods';
+import { useEffect, useState, type CSSProperties } from 'react'
+import { RefreshCw } from 'lucide-react'
+import { bogotaToday, periodDates, type AdminPeriod } from '../../lib/adminPeriods'
+import { cop } from '../../lib/format'
+import { supabase } from '../../lib/supabase'
+import { ErrorState, Skeleton } from './AdminState'
+import { Segmented } from './ui/controls'
+import { useViewParams } from './ui/useViewParams'
 
-type Statistics = { orders: number; active_orders: number; cancelled: number; order_total: number; outstanding: number; collected: number; refunded: number; cash: number; transfer: number; customers: number; prospects: number; reservations: number; products: { name: string; quantity: number }[]; services: { name: string; count: number }[] };
-const serviceNames: Record<string, string> = { local: 'En el local', llevar: 'Para llevar', domicilio: 'Domicilio' };
-const choices: { value: AdminPeriod; label: string }[] = [{ value: 'dia', label: 'Día' }, { value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mes' }];
+type Statistics = { orders: number; active_orders: number; cancelled: number; order_total: number; outstanding: number; collected: number; refunded: number; cash: number; transfer: number; customers: number; prospects: number; reservations: number; products: { name: string; quantity: number }[]; services: { name: string; count: number }[] }
+const serviceNames: Record<string, string> = { local: 'En el local', llevar: 'Para llevar', domicilio: 'Domicilio' }
+const day = new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+function rangeLabel(from: string, until: string) {
+  const start = new Date(from + 'T12:00:00Z')
+  const end = new Date(until + 'T12:00:00Z')
+  end.setUTCDate(end.getUTCDate() - 1)
+  return start.getTime() === end.getTime() ? day.format(start) : `${day.format(start)} – ${day.format(end)}`
+}
+
+/** Barras de una sola medida: cada una lleva su nombre y su valor escritos. */
+function Bars({ rows, empty }: { rows: { label: string; value: number; text: string }[]; empty: string }) {
+  const most = Math.max(1, ...rows.map(row => row.value))
+  if (!rows.length) return <p className="panel-note mt-2">{empty}</p>
+  return <ol className="stat-bars">{rows.map(row => <li key={row.label}>
+    <div><span>{row.label}</span><b>{row.text}</b></div>
+    <i aria-hidden style={{ '--share': Math.max(0, row.value) / most * 100 + '%' } as CSSProperties} />
+  </li>)}</ol>
+}
 
 export default function StatisticsAdmin() {
-  const [period, setPeriod] = useState<AdminPeriod>('mes');
-  const [date, setDate] = useState(bogotaToday);
-  const [result, setResult] = useState<Statistics | null>(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [revision, setRevision] = useState(0);
-  const { from, until } = periodDates(date, period);
+  const { get, set } = useViewParams()
+  const period = (['dia', 'semana', 'mes'].includes(get('periodo')) ? get('periodo') : 'mes') as AdminPeriod
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(get('fecha')) ? get('fecha') : bogotaToday()
+  const [result, setResult] = useState<Statistics | null>(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [revision, setRevision] = useState(0)
+  const { from, until } = periodDates(date, period)
 
   useEffect(() => {
-    let active = true;
+    let active = true
     const load = async () => {
-      if (!supabase) { if (active) { setLoading(false); setError('No hay conexión con Supabase.'); } return; }
-      if (active) { setLoading(true); setError(''); }
-      const { data, error: requestError } = await supabase.rpc('la_tuba_statistics', { p_from: from, p_until: until });
-      if (!active) return;
-      if (requestError) { setResult(null); setError('No se pudieron cargar las estadísticas. Comprueba tu sesión y vuelve a intentar.'); }
-      else setResult(data as Statistics);
-      setLoading(false);
-    };
-    void load();
-    const timer = window.setInterval(() => void load(), 30000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [from, until, revision]);
+      if (!supabase) {
+        setLoading(false)
+        setError('No hay conexión con la base de datos.')
+        return
+      }
+      setLoading(true)
+      const { data, error: failed } = await supabase.rpc('la_tuba_statistics', { p_from: from, p_until: until })
+      if (!active) return
+      setResult(failed ? null : data as Statistics)
+      setError(failed ? 'No se pudieron cargar las estadísticas. Comprueba tu sesión y vuelve a intentar.' : '')
+      setLoading(false)
+    }
+    void load()
+    const timer = window.setInterval(() => void load(), 30000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [from, until, revision])
 
-  const cards = result ? [
-    { label: 'Pedidos registrados', value: result.orders, detail: `${result.cancelled} cancelados` },
-    { label: 'Valor de pedidos', value: cop(result.order_total), detail: 'Sin pedidos cancelados' },
-    { label: 'Cobrado', value: cop(result.collected), detail: 'Movimientos recibidos en el periodo' },
-    { label: 'Devuelto', value: cop(result.refunded), detail: 'Devoluciones del periodo' },
-    { label: 'Cobro neto', value: cop(result.collected - result.refunded), detail: 'Cobros menos devoluciones' },
-    { label: 'Saldo pendiente', value: cop(result.outstanding), detail: 'De los pedidos creados en el periodo' },
-
-    { label: 'Clientes / prospectos', value: `${result.customers} / ${result.prospects}`, detail: 'Totales actuales, no del periodo' },
-  ] : [];
-
-  return <div className="space-y-6 text-[#4a2133]">
-    <p className="text-sm text-[#72505f]">Actualización automática cada 30 segundos. Zona horaria: Colombia.</p>
-    <div className="flex flex-wrap items-end gap-3"><fieldset><legend className="mb-1 text-xs font-semibold uppercase">Periodo</legend><div className="flex">{choices.map(choice => <button key={choice.value} type="button" aria-pressed={period === choice.value} onClick={() => setPeriod(choice.value)} className={`border px-4 py-2 text-sm ${period === choice.value ? 'border-[#a62454] bg-[#a62454] text-white' : 'border-[#edd1dc] bg-white'}`}>{choice.label}</button>)}</div></fieldset><label className="text-xs font-semibold uppercase">Fecha de referencia<input type="date" value={date} onChange={event => { if (event.target.value) setDate(event.target.value); }} className="mt-1 block border bg-white px-3 py-2 text-sm font-normal" /></label><button type="button" onClick={() => setRevision(value => value + 1)} className="border px-4 py-2 text-sm">Actualizar</button></div>
-    <p className="text-xs text-[#72505f]">Desde {from} hasta antes de {until}. La semana empieza el lunes.</p>
-    {loading && !result && <p role="status">Cargando estadísticas…</p>}
-    {error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-    {result && <><div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4">{cards.map(card => <div key={card.label} className="border-b border-[#edd1dc] py-4"><p className="text-xs font-semibold uppercase text-[#72505f]">{card.label}</p><p className="mt-2 text-2xl font-semibold">{card.value}</p><p className="mt-1 text-xs text-[#72505f]">{card.detail}</p></div>)}</div><div className="grid gap-6 lg:grid-cols-2"><section className="border-t border-[#a62454]/30 py-4"><h3 className="font-serif text-xl">Productos más pedidos</h3><p className="mt-1 text-xs text-[#72505f]">Unidades de pedidos no cancelados; no representa utilidad.</p>{result.products.length ? <ol className="mt-3 divide-y divide-[#edd1dc]">{result.products.map(product => <li key={product.name} className="flex justify-between gap-3 py-2 text-sm"><span>{product.name}</span><b>{product.quantity}</b></li>)}</ol> : <p className="mt-4 text-sm text-[#72505f]">No hay productos pedidos en este periodo.</p>}</section><section className="border-t border-[#a62454]/30 py-4"><h3 className="font-serif text-xl">Servicios y medios de pago</h3><div className="mt-3 space-y-2 text-sm">{result.services.map(service => <p key={service.name} className="flex justify-between"><span>{serviceNames[service.name] || service.name}</span><b>{service.count} pedidos</b></p>)}{!result.services.length && <p>No hay pedidos en este periodo.</p>}<hr className="border-[#edd1dc]" /><p className="flex justify-between"><span>Efectivo neto</span><b>{cop(result.cash)}</b></p><p className="flex justify-between"><span>Transferencia neta</span><b>{cop(result.transfer)}</b></p></div></section></div><p className="text-xs text-[#72505f]">Los cobros se cuentan por la fecha en que se registraron, incluso si el pedido se hizo otro día. La rentabilidad requiere datos de costos.</p></>}
-  </div>;
+  return <div className="panel-stack">
+    <div className="panel-toolbar">
+      <Segmented variant="switch" label="Periodo" value={period} change={value => set({ periodo: value })} options={[{ id: 'dia', label: 'Día' }, { id: 'semana', label: 'Semana' }, { id: 'mes', label: 'Mes' }]} />
+      <input type="date" aria-label="Fecha de referencia" value={date} onChange={event => { if (event.target.value) set({ fecha: event.target.value }) }} />
+      <button type="button" className="panel-icon" aria-label="Actualizar estadísticas" title="Actualizar" disabled={loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={19} /></button>
+      <p className="panel-note">{rangeLabel(from, until)}</p>
+    </div>
+    {error && <ErrorState retry={() => setRevision(value => value + 1)}>{error}</ErrorState>}
+    {!result && !error && <Skeleton label="Cargando estadísticas" />}
+    {result && <div className="panel-stack" aria-busy={loading}>
+      <dl className="stat-main">
+        <div><dt>Cobro neto</dt><dd>{cop(result.collected - result.refunded)}<small>{cop(result.collected)} cobrados{result.refunded > 0 && `, ${cop(result.refunded)} devueltos`}</small></dd></div>
+        <div><dt>Valor de pedidos</dt><dd>{cop(result.order_total)}<small>Sin los cancelados</small></dd></div>
+        <div><dt>Saldo pendiente</dt><dd>{cop(result.outstanding)}<small>De los pedidos del periodo</small></dd></div>
+        <div><dt>Pedidos registrados</dt><dd>{result.orders}<small>{result.cancelled} cancelados</small></dd></div>
+      </dl>
+      <div className="stat-columns">
+        <section className="panel-card"><h3 className="panel-title">Productos más pedidos</h3><p className="panel-note">Unidades en pedidos no cancelados.</p>
+          <Bars rows={result.products.map(item => ({ label: item.name, value: item.quantity, text: String(item.quantity) }))} empty="No hay productos pedidos en este periodo." /></section>
+        <div className="panel-stack">
+          <section className="panel-card"><h3 className="panel-title">Tipo de servicio</h3>
+            <Bars rows={result.services.map(item => ({ label: serviceNames[item.name] || item.name, value: item.count, text: `${item.count} ${item.count === 1 ? 'pedido' : 'pedidos'}` }))} empty="No hay pedidos en este periodo." /></section>
+          <section className="panel-card"><h3 className="panel-title">Medios de pago</h3><p className="panel-note">Cobros menos devoluciones.</p>
+            <Bars rows={[{ label: 'Efectivo', value: result.cash, text: cop(result.cash) }, { label: 'Transferencia', value: result.transfer, text: cop(result.transfer) }]} empty="" /></section>
+          <section className="panel-card"><h3 className="panel-title">Contactos</h3><p className="panel-note">Totales actuales, no del periodo.</p>
+            <dl className="panel-figures mt-2"><div><dt>Clientes</dt><dd>{result.customers}</dd></div><div><dt>Prospectos</dt><dd>{result.prospects}</dd></div></dl></section>
+        </div>
+      </div>
+      <p className="panel-note">Los cobros cuentan en la fecha en que se registraron, aunque el pedido sea de otro día. Hora de Colombia. Se actualiza cada 30 segundos.</p>
+    </div>}
+  </div>
 }

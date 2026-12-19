@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Lock, Eye, EyeOff, Mail } from 'lucide-react';
+import { lazy, Suspense, useState, useEffect } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
-import StaffDashboard from './admin/StaffDashboard';
 import { sitePath } from '../lib/sitePath';
+import { Skeleton } from './admin/AdminState';
+
+const StaffDashboard = lazy(() => import('./admin/StaffDashboard'));
 
 interface AdminAuthProps {
   children: React.ReactNode;
@@ -19,6 +21,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [sendingLink, setSendingLink] = useState(false);
+  const [signingIn, setSigningIn] = useState(false)
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -55,6 +58,8 @@ export default function AdminAuth({ children }: AdminAuthProps) {
       return;
     }
 
+    if (signingIn) return
+    setSigningIn(true)
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
@@ -75,7 +80,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
         setError('Error al iniciar sesión: ' + detail);
       }
       setPassword('');
-    }
+    } finally { setSigningIn(false) }
   };
 
   const sendAccessLink = async () => {
@@ -88,96 +93,35 @@ export default function AdminAuth({ children }: AdminAuthProps) {
     setSendingLink(false);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#f7eddc] flex items-center justify-center">
-        <div className="text-[#4b1429]">Preparando el acceso a Nonitas Panda…</div>
-      </div>
-    );
-  }
+  if (loading) return <div className="nonitas-login" role="status"><p>Preparando el acceso a Nonitas Panda…</p></div>;
 
-  if (!user) {
-    return (
-      <div className="nonitas-login relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[22px] border-[#a62454]/10" />
-        <div className="pointer-events-none absolute -bottom-36 -right-20 h-96 w-96 rounded-full border-[28px] border-[#a62454]/10" />
-        <div className="nonitas-login-card relative w-full max-w-md overflow-hidden">
-          <div className="bg-[#4b1429] px-8 pb-8 pt-9 text-center text-[#fff4dc]">
-            <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#f9d9e5] bg-[#fff4dc] p-3 shadow-lg">
-              <img src={sitePath('nonitas/logo.webp')} alt="Nonitas Panda" className="max-h-full w-auto object-contain" />
-            </div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.35em] text-[#f9d9e5]">Nonitas Panda</p>
-            <h1 className="mt-2 font-serif text-3xl">Panel de administración</h1>
-          </div>
-          <div className="p-7 sm:p-8">
-            <div className="mb-6 flex items-center gap-3 border-b border-[#a62454]/15 pb-4 text-sm text-[#72505f]"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#a62454] text-white"><Lock size={17} /></span><span>Acceso privado para el equipo de Nonitas Panda</span></div>
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#6c5548] mb-2">
-                  Usuario (correo electrónico)
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-[#a62454]/25 bg-white px-4 py-3 text-[#4a2133] placeholder-[#a88e76] focus:border-[#a62454] focus:outline-none focus:ring-2 focus:ring-[#a62454]/15"
-                    autoComplete="username" placeholder="Correo de acceso"
-                    required
-                  />
-                  <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                </div>
-              </div>
-
-              <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#6c5548] mb-2">
-                  Contraseña
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full border border-[#a62454]/25 bg-white px-4 py-3 text-[#4a2133] placeholder-[#a88e76] focus:border-[#a62454] focus:outline-none focus:ring-2 focus:ring-[#a62454]/15"
-                    placeholder="Ingresa la contraseña"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#72505f] hover:text-[#4b1429]"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </div>
-
-              {error && (
-                <div className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                  {error}
-                </div>
-              )}
-              {notice && <p role="status" className="text-sm text-[#4b1429]">{notice}</p>}
-
-              <button
-                type="submit"
-                className="w-full bg-[#a62454] py-3 font-semibold text-white transition-colors hover:bg-[#4b1429]"
-              >
-                Acceder al Panel
-              </button>
-              <button type="button" disabled={sendingLink} onClick={() => void sendAccessLink()} className="w-full border border-[#a62454]/30 py-3 text-sm font-semibold text-[#4b1429] disabled:opacity-50">{sendingLink ? 'Enviando enlace...' : 'Enviar enlace de acceso al correo'}</button>
-            </form>
-
-            <div className="mt-6 border-t border-[#a62454]/15 pt-5 text-center">
-              <p className="text-xs text-[#9a806b]">
-                Solo personal autorizado puede acceder a este panel
-              </p>
-            </div>
+  if (!user) return <main className="nonitas-login">
+    <div className="nonitas-login-card">
+      <header>
+        <img src={sitePath('nonitas/logo.webp')} alt="" />
+        <h1>Panel de administración</h1>
+        <p className="panel-note">Acceso para el equipo de Nonitas Panda</p>
+      </header>
+      <form onSubmit={handleLogin}>
+        <div className="panel-field">
+          <label htmlFor="login-email">Correo electrónico</label>
+          <input id="login-email" type="email" inputMode="email" required autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} />
+        </div>
+        <div className="panel-field">
+          <label htmlFor="login-password">Contraseña</label>
+          <div className="panel-password">
+            <input id="login-password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} />
+            <button type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={20} /> : <Eye size={20} />}</button>
           </div>
         </div>
-      </div>
-    );
-  }
+        {error && <p role="alert" className="panel-alert" data-kind="error">{error}</p>}
+        {notice && <p role="status" className="panel-alert">{notice}</p>}
+        <button type="submit" className="panel-primary" disabled={signingIn}>{signingIn ? 'Verificando…' : 'Entrar'}</button>
+        <p className="panel-divider">o</p>
+        <button type="button" className="panel-secondary" disabled={sendingLink} onClick={() => void sendAccessLink()}>{sendingLink ? 'Enviando enlace…' : 'Recibir un enlace por correo'}</button>
+      </form>
+    </div>
+  </main>;
 
-  return isAdmin ? <>{children}</> : <StaffDashboard cashier={cashier} />;
+  return isAdmin ? <>{children}</> : <Suspense fallback={<Skeleton />}><StaffDashboard cashier={cashier} /></Suspense>;
 }

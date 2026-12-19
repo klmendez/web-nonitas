@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { RotateCcw, Volume2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { EmptyState, Skeleton } from "./AdminState";
+import { Segmented } from "./ui/controls";
 import { supabase } from "../../lib/supabase";
 import { bogotaStart, bogotaToday, periodDates } from "../../lib/adminPeriods";
 
@@ -48,7 +50,6 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
     catch { return true; }
   });
   const [voiceReady, setVoiceReady] = useState(false);
-  const unlockAudio = useRef<() => void>(() => {});
   const activated = useRef(false);
   const pendingId = useRef<number | null>(null);
   const [retryNotice, setRetryNotice] = useState<Pick<Notice, "id" | "amount" | "payer"> | null>(null);
@@ -87,7 +88,6 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
       if (navigator.locks) void navigator.locks.request(greetingKey, greetOnce).catch(greetOnce);
       else greetOnce();
     };
-    unlockAudio.current = unlock;
     let resume = greetedThisSession || navigator.userActivation?.hasBeenActive;
     try { resume ||= localStorage.getItem(greetingKey) === "1"; } catch { /* Usa la sesión. */ }
     const timer = resume ? window.setTimeout(unlock, 0) : undefined;
@@ -202,50 +202,52 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
   }, [banner]);
   useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel(); }, [canSpeak]);
 
-  const notice = showHistory ? latest : banner;
-  const senderSummary = notice && (
-    <div role="status" className="mb-3 rounded-lg bg-rose-50 p-3 text-sm text-slate-900">
-      <p className="font-semibold">{showHistory ? "Último aviso Bre-B" : "Nuevo aviso Bre-B"} · $ {money.format(notice.amount)}</p>
-      <p className="break-words">Envió el dinero: <strong>{notice.payer}</strong></p>
-      {!showHistory && <Link className="font-semibold underline" to="/admin?seccion=breb">Ver historial</Link>}
+  const voiceMessage = !canSpeak ? 'Este navegador no tiene lectura en voz alta.' : audioError
+    || (voiceEnabled && !voiceReady ? 'La voz está activada. Toca la pantalla para comenzar a escuchar.' : '');
+  if (!showHistory) return banner || retryNotice ? <div role="status" className="panel-float">
+    <div>
+      <strong>{banner ? `Nuevo aviso Bre-B · $ ${money.format(banner.amount)}` : 'Hay una transferencia sin leer en voz alta'}</strong>
+      {banner && <p>Envió: {banner.payer}</p>}
+      <Link to="/admin?seccion=breb">Ver historial</Link>
     </div>
-  );
-  const audioAction = voiceEnabled && canSpeak && (retryNotice || !voiceReady) && (
-    <button type="button" className="mb-2 rounded-full bg-rose-700 px-4 py-2 text-sm text-white"
-      onClick={() => { if (retryNotice) playClaimed(retryNotice); else unlockAudio.current(); }}>
-      {retryNotice ? "Escuchar transferencia pendiente" : "Activar sonido de avisos"}
-    </button>
-  );
-  if (!showHistory) return <>{senderSummary}{audioAction}</>;
-  return <section className="breb-history mx-auto max-w-6xl space-y-4 py-3">
-    <div className="grid items-start gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
-      <div className="min-w-0">
-        {senderSummary}
+    {retryNotice && voiceEnabled && <button type="button" className="panel-secondary" onClick={() => playClaimed(retryNotice)}>Escuchar</button>}
+    {banner && <button type="button" className="panel-icon" aria-label="Cerrar aviso" onClick={() => setBanner(null)}><X size={18} /></button>}
+  </div> : null;
+  const toggleVoice = () => {
+    setAudioError('');
+    const enabled = !voiceEnabled;
+    setVoiceEnabled(enabled);
+    try { localStorage.setItem('avena-breb-voice', enabled ? 'on' : 'off'); } catch { /* Preferencia durante esta sesión. */ }
+    if (!enabled) { setVoiceReady(false); window.speechSynthesis.cancel(); }
+  };
+  return <section className="breb-history panel-stack">
+    <div className="panel-card panel-toolbar">
+      <div className="panel-grow" role="status">
+        {latest ? <><p className="panel-note">Último aviso · {date.format(new Date(latest.received_at))}</p><p><strong className="panel-figure">$ {money.format(latest.amount)}</strong> de {latest.payer}</p></> : <p className="panel-note">Todavía no hay avisos.</p>}
+        {voiceMessage && <p className="panel-note">{voiceMessage}</p>}
       </div>
-      <div className="min-w-0 space-y-2">
-        <div className="flex flex-wrap gap-2">
-          {audioAction}
-          <button type="button" disabled={!canSpeak} aria-pressed={voiceEnabled} className="inline-flex items-center gap-2 rounded-full bg-rose-700 px-4 py-2 text-white disabled:opacity-50" onClick={() => {
-            setAudioError("");
-            const enabled = !voiceEnabled;
-            setVoiceEnabled(enabled);
-            try { localStorage.setItem("avena-breb-voice", enabled ? "on" : "off"); } catch { /* Preferencia durante esta sesión. */ }
-            if (!enabled) { setVoiceReady(false); window.speechSynthesis.cancel(); }
-          }}><Volume2 size={18}/>{voiceEnabled ? "Desactivar voz" : "Activar voz en este equipo"}</button>
-          <button type="button" disabled={!latest || !canSpeak} className="inline-flex items-center gap-2 rounded-full border border-rose-300 bg-white px-4 py-2 disabled:opacity-50" onClick={() => { if (latest) speak(phrase(latest), setAudioError); }}><RotateCcw size={17}/>Repetir último aviso</button>
-        </div>
-        {voiceEnabled && canSpeak && !voiceReady && <p className="text-sm text-slate-600">La voz está habilitada. Toca la pantalla para comenzar a escuchar.</p>}
-      </div>
+      {retryNotice && voiceEnabled && <button type="button" className="panel-primary" onClick={() => playClaimed(retryNotice)}>Escuchar pendiente</button>}
+      <button type="button" className="panel-secondary" disabled={!latest || !canSpeak} onClick={() => { if (latest) speak(phrase(latest), setAudioError); }}><RotateCcw size={17} aria-hidden />Repetir</button>
+      <button type="button" className="panel-secondary" disabled={!canSpeak} aria-pressed={voiceEnabled} onClick={toggleVoice}>
+        {voiceEnabled ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}{voiceEnabled ? 'Desactivar voz' : 'Activar voz'}
+      </button>
     </div>
-    {(!canSpeak || audioError || sourceError) && <p role="status">{sourceError || audioError || "Este navegador no tiene lectura en voz alta."}</p>}
-    <div role="group" aria-label="Filtrar comprobantes por fecha" className="flex flex-wrap gap-2">
-      {periods.map(option => <button key={option} type="button" aria-pressed={option === period}
-        onClick={() => { if (option !== period) { setLoading(true); setPeriod(option); setPrevious([]); } }}
-        className={`rounded-full px-4 py-2 text-sm font-semibold ${option === period ? "bg-rose-700 text-white" : "border border-rose-200 bg-white text-rose-800"}`}>{option}</button>)}
-    </div>
-    <div className="admin-data-table" role="region" aria-label="Historial de avisos Bre-B" tabIndex={0}><table><thead><tr><th aria-sort="descending">Fecha y hora de recepción (Colombia)</th><th>Quién envió</th><th>Valor</th><th>Cuenta receptora</th></tr></thead>
-      <tbody>{!loading && history.map(n => <tr key={n.id}><td>{date.format(new Date(n.received_at))}</td><td>{n.payer}</td><td>$ {money.format(n.amount)}</td><td>{n.account_last4 ? "•••• " + n.account_last4 : "Sin dato"}</td></tr>)}</tbody></table></div>
-    {loading ? <p>Cargando avisos…</p> : !sourceError && !history.length && <p>No hay comprobantes para este período.</p>}
-    {(before || more) && <nav aria-label="Páginas del historial" className="flex gap-3"><button type="button" disabled={!before || loading} onClick={() => setPrevious(previous.slice(0,-1))}>Anterior</button><button type="button" disabled={!more || loading} onClick={() => setPrevious([...previous, history[history.length-1]])}>Siguiente</button></nav>}
+    <Segmented label="Filtrar comprobantes por fecha" value={period} options={periods.map(option => ({ id: option, label: option }))}
+      change={option => { if (option !== period) { setLoading(true); setPeriod(option); setPrevious([]); } }} />
+    {sourceError && <p role="alert" className="panel-alert" data-kind="error">{sourceError}</p>}
+    {loading ? <Skeleton label="Cargando avisos" /> : history.length > 0 && <div className="panel-data"><table>
+      <thead><tr><th aria-sort="descending">Recibido</th><th>Quién envió</th><th>Valor</th><th>Cuenta receptora</th></tr></thead>
+      <tbody>{history.map(n => <tr key={n.id}>
+        <td data-cell="meta">{date.format(new Date(n.received_at))}</td>
+        <td data-cell="title">{n.payer}</td>
+        <td data-cell="value">$ {money.format(n.amount)}</td>
+        <td data-cell="status">{n.account_last4 ? '•••• ' + n.account_last4 : 'Sin dato'}</td>
+      </tr>)}</tbody>
+    </table></div>}
+    {!loading && !sourceError && !history.length && <EmptyState>No hay comprobantes para este período.</EmptyState>}
+    {(before || more) && <nav aria-label="Páginas del historial" className="panel-pages"><span>Página {previous.length + 1}</span><div>
+      <button type="button" className="panel-icon" aria-label="Página anterior" disabled={!before || loading} onClick={() => setPrevious(previous.slice(0, -1))}><ChevronLeft size={20} /></button>
+      <button type="button" className="panel-icon" aria-label="Página siguiente" disabled={!more || loading} onClick={() => setPrevious([...previous, history[history.length - 1]])}><ChevronRight size={20} /></button>
+    </div></nav>}
   </section>;
 }

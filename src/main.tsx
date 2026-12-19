@@ -1,23 +1,17 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import Nonitas from './nonitas/Nonitas'
-import './nonitas/nonitas.css'
-import './nonitas/catalog.css'
-import './nonitas/purchase.css'
-import './nonitas/checkout.css'
+import './nonitas/base.css'
 
 const root = document.getElementById('root')!
-const AdminApp = lazy(() => import('./nonitas/AdminApp'))
 const base = import.meta.env.BASE_URL
 const appPath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : ''
 const isAdmin = /^admin(?:\/|$)/.test(appPath)
+const App = lazy(() => (isAdmin ? import('./nonitas/AdminApp') : import('./nonitas/Tienda')))
 createRoot(root).render(
   <StrictMode>
-    {isAdmin ? (
-      <Suspense fallback={<p role="status">Cargando administración…</p>}>
-        <AdminApp />
-      </Suspense>
-    ) : <Nonitas />}
+    <Suspense fallback={isAdmin ? <p role="status">Cargando administración…</p> : null}>
+      <App />
+    </Suspense>
   </StrictMode>,
 )
 
@@ -28,5 +22,5 @@ window.setTimeout(
     root.removeAttribute('inert')
     root.removeAttribute('aria-hidden')
   },
-  Math.max(0, 2000 - performance.now()),
+  isAdmin ? 0 : Math.max(0, 2000 - performance.now()),
 )
