@@ -1,6 +1,6 @@
 import {
+  useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -9,19 +9,12 @@ import {
 import { ArrowLeft, Check, Store, Truck } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { cartTotal, itemTotal, reviewItem, type Item } from './cart'
-import {
-  isMobile,
-  loadProfile,
-  normalizeMobile,
-  prepareReference,
-  rememberProfile,
-  sameAddress,
-  withPhone,
-  type Customer,
-} from './checkoutData'
+import { clearStoredContacts, isMobile, normalizeMobile, prepareReference, type Customer } from './checkoutData'
+import { findCustomer, forgetCustomer, type KnownCustomer } from './customerLookup'
 import { deliveryFee, findDeliveryZone } from './delivery'
 import NeighborhoodField from './NeighborhoodField'
 import type { Barrio } from '../data/barrios'
+import { monthName } from '../lib/birthday'
 import { supabase } from '../lib/supabase'
 import { submissionIdentity } from '../lib/submission'
 import { money } from './menu'
@@ -35,6 +28,10 @@ type Props = {
   setCustomer: Dispatch<SetStateAction<Customer>>
   zones: readonly Barrio[]
 }
+
+const twoDigits = (value: number) => String(value).padStart(2, '0')
+// 2024 es bisiesto: permite el 29 de febrero.
+const daysIn = (month: string) => month ? new Date(2024, Number(month), 0).getDate() : 31
 
 export default function Checkout({
   cart,
@@ -56,14 +53,28 @@ export default function Checkout({
   const savingRef = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const phone = normalizeMobile(customer.phone)
-  const profile = useMemo(() => loadProfile(phone), [phone])
+  const validPhone = isMobile(phone)
+  const [lookup, setLookup] = useState<{ phone: string; customer: KnownCustomer } | null>(null)
+  const known = validPhone && lookup?.phone === phone ? lookup.customer : null
+  const searching = validPhone && !known
   const canOrder = cart.length > 0 && !cart.some(reviewItem)
   const subtotal = cartTotal(cart)
-  const fee = deliveryFee(customer.service, customer.neighborhood, zones)
   const delivery = customer.service === 'domicilio'
+  const addresses = known?.addresses ?? []
+  const saved = customer.savedAddress === null ? addresses[0] : addresses.find(({ id }) => id === customer.savedAddress)
+  const neighborhood = saved ? saved.barrio ?? '' : customer.neighborhood.trim()
+  const fee = deliveryFee(customer.service, neighborhood, zones)
+  const birthdayStarted = Boolean(customer.birthDay || customer.birthMonth)
   const total = fee === null ? null : subtotal + fee
   const productCount = cart.reduce((count, item) => count + item.qty, 0)
 
+  useEffect(clearStoredContacts, [])
+  useEffect(() => {
+    if (!validPhone) return
+    let active = true
+    void findCustomer(phone).then((found) => { if (active) setLookup({ phone, customer: found }) })
+    return () => { active = false }
+  }, [phone, validPhone])
   useLayoutEffect(() => {
     if (!prepared) return
     window.scrollTo(0, 0)
@@ -76,8 +87,8 @@ export default function Checkout({
 
   async function prepare(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canOrder || savingRef.current) return
-    if (!isMobile(phone)) {
+    if (!canOrder || savingRef.current || searching) return
+    if (!validPhone) {
       setError('Escribe un celular colombiano de 10 dígitos, con o sin +57.')
       event.currentTarget
         .querySelector<HTMLInputElement>('#checkout-phone')
@@ -85,9 +96,9 @@ export default function Checkout({
       return
     }
     if (
-      !customer.name.trim() ||
+      (!known?.found && !customer.name.trim()) ||
       !customer.service ||
-      (delivery && (!customer.neighborhood.trim() || !customer.address.trim()))
+      (delivery && !saved && (!neighborhood || !customer.address.trim()))
     ) {
       setError(
         'Completa el nombre, la forma de entrega y los datos de domicilio que correspondan.',
@@ -99,15 +110,18 @@ export default function Checkout({
     let quotedFee = fee
     let quotedTotal = total
     if (supabase) {
-      const zone = findDeliveryZone(customer.neighborhood, zones)
+      const zone = findDeliveryZone(neighborhood, zones)
       const payload = {
         cliente: {
           celular: phone,
-          nombres: customer.name.trim(),
-          direccion: delivery ? customer.address.trim() : '',
-          barrio: delivery ? zone?.name ?? customer.neighborhood.trim() : undefined,
-          barrioId: delivery ? zone?.id : undefined,
-          referencia: delivery ? customer.reference.trim() : undefined,
+          nombres: known?.found ? undefined : customer.name.trim(),
+          fechaNacimiento: !known?.found && customer.birthDay && customer.birthMonth ? `${customer.birthMonth}-${customer.birthDay}` : undefined,
+          ...(!delivery ? {} : saved ? { direccionGuardada: saved.id } : {
+            direccion: customer.address.trim(),
+            barrio: zone?.name ?? neighborhood,
+            barrioId: zone?.id,
+            referencia: customer.reference.trim(),
+          }),
         },
         servicio: delivery ? 'domicilio' : 'llevar',
         formaPago: payment,
@@ -146,11 +160,13 @@ export default function Checkout({
       }
     }
     const message = [
-      `${customer.name.trim()} · +57 ${phone}`,
-      delivery
-        ? `Domicilio · ${customer.neighborhood.trim()}\nDirección: ${customer.address.trim()}`
-        : 'Recoger en el local',
-      delivery &&
+      known?.found ? `Celular: +57 ${phone}` : `${customer.name.trim()} · +57 ${phone}`,
+      !delivery
+        ? 'Recoger en el local'
+        : saved
+          ? ['Domicilio', saved.barrio].filter(Boolean).join(' · ') + `\nDirección guardada: ${saved.hint}`
+          : `Domicilio · ${neighborhood}\nDirección: ${customer.address.trim()}`,
+      delivery && !saved &&
         customer.reference.trim() &&
         `Referencia: ${customer.reference.trim()}`,
       ...cart.map((line) =>
@@ -176,7 +192,7 @@ export default function Checkout({
       .filter(Boolean)
       .join('\n\n')
     const id = savedId ?? prepareReference(phone, message)
-    rememberProfile(phone, customer)
+    forgetCustomer(phone)
     setPrepared({
       id,
       message: `¡Hola, Nonitas Panda! Este es mi pedido ${id}.\n\n${message}`,
@@ -251,27 +267,47 @@ export default function Checkout({
                 maxLength={24}
                 placeholder="300 123 4567"
                 value={customer.phone}
-                aria-invalid={!!error && !isMobile(phone)}
+                aria-invalid={!!error && !validPhone}
+                aria-describedby="checkout-phone-status"
                 onChange={(event) => {
                   const { value } = event.target
-                  setCustomer((current) => withPhone(current, value))
+                  setCustomer((current) => ({ ...current, phone: value, savedAddress: null }))
                   setError('')
                 }}
               />
-              {profile && (
-                <p className="known-customer" role="status">
-                  <Check size={17} aria-hidden="true" /> Completamos los datos que guardaste.
-                </p>
+              <p id="checkout-phone-status" className="known-customer" role="status" data-found={known?.found || undefined}>
+                {known?.found ? <><Check size={17} aria-hidden="true" /> Cliente encontrado</>
+                  : searching ? 'Buscando tus datos…'
+                    : known ? 'No encontramos datos con este número. Completa los tuyos.'
+                      : 'Escríbelo completo para buscar tus datos.'}
+              </p>
+              {known && !known.found && (
+                <>
+                  <label htmlFor="checkout-name">Nombre y apellido</label>
+                  <input
+                    id="checkout-name"
+                    autoComplete="name"
+                    required
+                    maxLength={100}
+                    value={customer.name}
+                    onChange={(event) => update('name', event.target.value)}
+                  />
+                  <div className="birthday-fields" role="group" aria-labelledby="checkout-birthday">
+                    <span id="checkout-birthday">Cumpleaños <small>(opcional)</small></span>
+                    <select aria-label="Día" required={birthdayStarted} value={customer.birthDay} onChange={(event) => update('birthDay', event.target.value)}>
+                      <option value="">Día</option>
+                      {Array.from({ length: daysIn(customer.birthMonth) }, (_, index) => <option key={index} value={twoDigits(index + 1)}>{index + 1}</option>)}
+                    </select>
+                    <select aria-label="Mes" required={birthdayStarted} value={customer.birthMonth} onChange={(event) => {
+                      const { value } = event.target
+                      setCustomer((current) => ({ ...current, birthMonth: value, birthDay: Number(current.birthDay) > daysIn(value) ? '' : current.birthDay }))
+                    }}>
+                      <option value="">Mes</option>
+                      {Array.from({ length: 12 }, (_, index) => <option key={index} value={twoDigits(index + 1)}>{monthName(index + 1)}</option>)}
+                    </select>
+                  </div>
+                </>
               )}
-              <label htmlFor="checkout-name">Nombre y apellido</label>
-              <input
-                id="checkout-name"
-                autoComplete="name"
-                required
-                maxLength={100}
-                value={customer.name}
-                onChange={(event) => update('name', event.target.value)}
-              />
             </fieldset>
 
             <fieldset>
@@ -300,30 +336,24 @@ export default function Checkout({
               </div>
               {delivery && (
                 <>
-                  {!!profile?.addresses.length && (
+                  {!!addresses.length && (
                     <div className="saved-addresses" role="radiogroup" aria-label="Direcciones guardadas">
-                      {profile.addresses.map((saved) => (
-                        <label key={[saved.neighborhood, saved.address].join('|')}>
-                          <input
-                            type="radio"
-                            name="saved-address"
-                            checked={sameAddress(saved, customer)}
-                            onChange={() => setCustomer((current) => ({ ...current, ...saved }))}
-                          />
-                          <span><b>{saved.address}</b>{saved.neighborhood}</span>
+                      {addresses.map((item) => (
+                        <label key={item.id}>
+                          <input type="radio" name="saved-address" checked={saved === item} onChange={() => update('savedAddress', item.id)} />
+                          <span>{[item.barrio, item.hint].filter(Boolean).join(', ')}</span>
                         </label>
                       ))}
                       <label>
-                        <input
-                          type="radio"
-                          name="saved-address"
-                          checked={!profile.addresses.some((saved) => sameAddress(saved, customer))}
-                          onChange={() => setCustomer((current) => ({ ...current, neighborhood: '', address: '', reference: '' }))}
-                        />
-                        <span><b>Otra dirección</b></span>
+                        <input type="radio" name="saved-address" checked={!saved} onChange={() => update('savedAddress', '')} />
+                        <span>Otra dirección</span>
                       </label>
                     </div>
                   )}
+                  {saved && <p className="zone-hint" data-ready={fee === null ? undefined : true} aria-live="polite">
+                    {fee === null ? 'La tienda te confirma la tarifa del domicilio.' : 'Domicilio: ' + money(fee)}
+                  </p>}
+                  {!saved && <>
                   <NeighborhoodField value={customer.neighborhood} onChange={(value) => update('neighborhood', value)} zones={zones} />
                   <label htmlFor="checkout-address">Dirección</label>
                   <input
@@ -345,17 +375,10 @@ export default function Checkout({
                       update('reference', event.target.value)
                     }
                   />
+                  </>}
                 </>
               )}
             </fieldset>
-            <label className="remember">
-              <input
-                type="checkbox"
-                checked={customer.remember}
-                onChange={(event) => update('remember', event.target.checked)}
-              />{' '}
-              Recordar mis datos en este celular o computador
-            </label>
           </div>
           <aside className="checkout-summary" aria-label="Resumen de entrega">
             <h2>Resumen</h2>
@@ -399,7 +422,7 @@ export default function Checkout({
               <option>Efectivo</option>
               <option>Transferencia</option>
             </select>
-            <button className="primary" type="submit" disabled={saving}>
+            <button className="primary" type="submit" disabled={saving || searching}>
               {saving ? 'Guardando pedido…' : supabase ? 'Guardar pedido y continuar' : 'Revisar y preparar pedido'}
             </button>
           </aside>

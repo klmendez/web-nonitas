@@ -126,7 +126,7 @@ main[data-screen='finalizar'] {
   font-size: 1.35rem;
   font-weight: 800;
 }
-.checkout-fields label:not(.remember) {
+.checkout-fields label {
   display: block;
   margin: 0.55rem 0 0.25rem;
   font-weight: 800;
@@ -152,8 +152,37 @@ main[data-screen='finalizar'] {
   align-items: center;
   gap: 0.35rem;
   margin-top: 0.4rem;
-  color: var(--berry);
   font-size: 0.88rem;
+}
+.known-customer[data-found] {
+  color: var(--berry);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.birthday-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.55rem;
+}
+.birthday-fields > span {
+  grid-column: 1 / -1;
+  font-weight: 800;
+}
+.birthday-fields small {
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 600;
+}
+.birthday-fields select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #c699a5;
+  border-radius: 0.75rem;
+  background: #fffaf6;
+  color: var(--ink);
+  font: inherit;
 }
 .saved-addresses {
   display: grid;
@@ -174,16 +203,11 @@ main[data-screen='finalizar'] {
 .saved-addresses label + label {
   border-top: 1px solid #f0dce2;
 }
-.saved-addresses span {
+.checkout-fields .saved-addresses span {
   min-width: 0;
-  font-size: 0.86rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.saved-addresses b {
-  display: block;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .zone-field {
   position: relative;
@@ -257,13 +281,6 @@ main[data-screen='finalizar'] {
   background: var(--blush);
   border-color: var(--berry);
   color: var(--berry);
-}
-.remember {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  font-weight: 700;
 }
 .checkout-summary {
   padding: 1.05rem 0 0;
