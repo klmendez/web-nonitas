@@ -8,3 +8,8 @@ export default function AkoraCredit({ compact = false }: { compact?: boolean }) 
     {compact ? 'Akora' : 'Desarrollado por Akora'}
   </a>
 }
+
+/** El crédito en una franja siempre visible al borde inferior; su alto es `--credit` (base.css). */
+export function AkoraBar() {
+  return <div className="akora-bar"><AkoraCredit /></div>
+}

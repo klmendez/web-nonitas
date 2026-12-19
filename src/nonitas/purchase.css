@@ -21,12 +21,11 @@
 
 .order-dock {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 var(--credit);
   z-index: 6;
   background: white;
   border-top: 1px solid var(--line);
   box-shadow: 0 -0.35rem 1.5rem #6716370c;
-  padding-bottom: var(--bottom);
 }
 .dock-inner {
   display: grid;
@@ -64,10 +63,10 @@
   font-size: 0.9rem;
 }
 #root:has(.order-dock) footer {
-  padding-bottom: calc(5rem + var(--bottom));
+  padding-bottom: 5rem;
 }
 html:has(.order-dock) {
-  scroll-padding-block-end: calc(5rem + var(--bottom));
+  scroll-padding-block-end: calc(5rem + var(--credit));
 }
 @media (width >= 47.5rem) {
   .dock-inner {

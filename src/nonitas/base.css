@@ -15,8 +15,16 @@
   --display: Baloo, Nunito, sans-serif;
   --safe: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
+  --credit: calc(1.75rem + var(--bottom));
+}
+@media (max-height: 480px) {
+  :root { --credit: calc(1.5rem + var(--bottom)); }
 }
 
 /* Crédito de Akora, común a la tienda y al panel */
-.akora-credit { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin-inline: auto; padding-inline: .75rem; color: #6f4a58; font-size: .8rem; text-decoration: none; }
+.akora-credit { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 1.5rem; margin-inline: auto; padding-inline: .75rem; color: #6f4a58; font-size: .8rem; text-decoration: none; }
 .akora-credit:hover { text-decoration: underline; }
+/* Siempre visible: las demás barras inferiores se apoyan sobre ella. */
+.akora-bar { position: fixed; inset: auto 0 0; z-index: 33; height: var(--credit); padding-bottom: var(--bottom); border-top: 1px solid #eddbe3; background: #fff; }
+.akora-bar > .akora-credit { height: 100%; }
+@media print { .akora-bar { display: none; } }

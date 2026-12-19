@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, CircleUserRound, LogOut, Maximize, Menu, Minimize, Store, WifiOff } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, CircleUserRound, KeyRound, LogOut, Maximize, Menu, Minimize, Store, WifiOff } from 'lucide-react'
 import { useMedia } from '../../hooks/useMedia'
 import { sitePath } from '../../lib/sitePath'
 import { supabase } from '../../lib/supabase'
 import PageErrorBoundary from '../PageErrorBoundary'
 import AdminDialog from './AdminDialog'
 import AdminNotifications from './AdminNotifications'
-import AkoraCredit from '../AkoraCredit'
+import AkoraCredit, { AkoraBar } from '../AkoraCredit'
 import BrebNotices from './BrebNotices'
+import ChangePassword from './ChangePassword'
 import { SectionFailed } from './AdminState'
 import { dock, visibleGroups } from './sidebar'
 import { notify } from './ui/feedback'
@@ -96,7 +97,7 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
   const desktop = useMedia('(min-width: 1024px)')
   const offline = useOffline()
   const [fullscreen, toggleFullscreen] = useFullscreen()
-  const [menu, setMenu] = useState<'cuenta' | 'mas' | null>(null)
+  const [menu, setMenu] = useState<'cuenta' | 'mas' | 'clave' | null>(null)
   const [email, setEmail] = useState('')
   const [compact, setCompact] = useState(() => {
     try { return localStorage.getItem('avena-sidebar-compact') === 'true' } catch { return false }
@@ -140,6 +141,7 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
     <button type="button" onClick={() => { setMenu(null); void toggleFullscreen() }}>
       {fullscreen ? <Minimize size={19} aria-hidden /> : <Maximize size={19} aria-hidden />}{fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
     </button>
+    {!allowedSections && <button type="button" onClick={() => setMenu('clave')}><KeyRound size={19} aria-hidden />Cambiar contraseña</button>}
     <button type="button" onClick={() => void signOut()}><LogOut size={19} aria-hidden />Cerrar sesión</button>
   </>
 
@@ -202,8 +204,9 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
         <h2>{accountLabel}{email && ' · ' + email}</h2>
         <Link reloadDocument to="/"><Store size={19} aria-hidden />Ver sitio</Link>
         {account}
-        <AkoraCredit />
       </div>
     </AdminDialog>}
+    {menu === 'clave' && <ChangePassword close={() => setMenu(null)} />}
+    {!desktop && <AkoraBar />}
   </div>
 }

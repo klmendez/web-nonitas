@@ -93,6 +93,7 @@ main:focus {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  padding-bottom: var(--credit);
 }
 main {
   flex: 1;
@@ -249,7 +250,7 @@ p {
 footer {
   border-top: 1px solid var(--line);
   background: white;
-  padding: 0.4rem 0 calc(0.4rem + var(--bottom));
+  padding: 0.4rem 0;
 }
 .foot {
   justify-content: space-evenly;
