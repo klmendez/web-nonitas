@@ -91,7 +91,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#f7eddc] flex items-center justify-center">
-        <div className="text-[#061d70]">Preparando el acceso a Nonitas Panda…</div>
+        <div className="text-[#4b1429]">Preparando el acceso a Nonitas Panda…</div>
       </div>
     );
   }
@@ -99,18 +99,18 @@ export default function AdminAuth({ children }: AdminAuthProps) {
   if (!user) {
     return (
       <div className="nonitas-login relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[22px] border-[#086bb1]/10" />
-        <div className="pointer-events-none absolute -bottom-36 -right-20 h-96 w-96 rounded-full border-[28px] border-[#086bb1]/10" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[22px] border-[#a62454]/10" />
+        <div className="pointer-events-none absolute -bottom-36 -right-20 h-96 w-96 rounded-full border-[28px] border-[#a62454]/10" />
         <div className="nonitas-login-card relative w-full max-w-md overflow-hidden">
-          <div className="bg-[#061d70] px-8 pb-8 pt-9 text-center text-[#fff4dc]">
-            <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#c6eaff] bg-[#fff4dc] p-3 shadow-lg">
+          <div className="bg-[#4b1429] px-8 pb-8 pt-9 text-center text-[#fff4dc]">
+            <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#f9d9e5] bg-[#fff4dc] p-3 shadow-lg">
               <img src={sitePath('nonitas/logo.webp')} alt="Nonitas Panda" className="max-h-full w-auto object-contain" />
             </div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.35em] text-[#c6eaff]">Nonitas Panda</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.35em] text-[#f9d9e5]">Nonitas Panda</p>
             <h1 className="mt-2 font-serif text-3xl">Panel de administración</h1>
           </div>
           <div className="p-7 sm:p-8">
-            <div className="mb-6 flex items-center gap-3 border-b border-[#086bb1]/15 pb-4 text-sm text-[#526d80]"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#086bb1] text-white"><Lock size={17} /></span><span>Acceso privado para el equipo de Nonitas Panda</span></div>
+            <div className="mb-6 flex items-center gap-3 border-b border-[#a62454]/15 pb-4 text-sm text-[#72505f]"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#a62454] text-white"><Lock size={17} /></span><span>Acceso privado para el equipo de Nonitas Panda</span></div>
             <form onSubmit={handleLogin} className="space-y-5">
               <div>
                   <label className="block text-xs font-semibold uppercase tracking-wide text-[#6c5548] mb-2">
@@ -121,7 +121,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-[#086bb1]/25 bg-white px-4 py-3 text-[#071e55] placeholder-[#a88e76] focus:border-[#087fc7] focus:outline-none focus:ring-2 focus:ring-[#087fc7]/15"
+                    className="w-full border border-[#a62454]/25 bg-white px-4 py-3 text-[#4a2133] placeholder-[#a88e76] focus:border-[#a62454] focus:outline-none focus:ring-2 focus:ring-[#a62454]/15"
                     autoComplete="username" placeholder="Correo de acceso"
                     required
                   />
@@ -138,14 +138,14 @@ export default function AdminAuth({ children }: AdminAuthProps) {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full border border-[#086bb1]/25 bg-white px-4 py-3 text-[#071e55] placeholder-[#a88e76] focus:border-[#087fc7] focus:outline-none focus:ring-2 focus:ring-[#087fc7]/15"
+                    className="w-full border border-[#a62454]/25 bg-white px-4 py-3 text-[#4a2133] placeholder-[#a88e76] focus:border-[#a62454] focus:outline-none focus:ring-2 focus:ring-[#a62454]/15"
                     placeholder="Ingresa la contraseña"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526d80] hover:text-[#061d70]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#72505f] hover:text-[#4b1429]"
                   >
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
@@ -157,18 +157,18 @@ export default function AdminAuth({ children }: AdminAuthProps) {
                   {error}
                 </div>
               )}
-              {notice && <p role="status" className="text-sm text-[#061d70]">{notice}</p>}
+              {notice && <p role="status" className="text-sm text-[#4b1429]">{notice}</p>}
 
               <button
                 type="submit"
-                className="w-full bg-[#086bb1] py-3 font-semibold text-white transition-colors hover:bg-[#061d70]"
+                className="w-full bg-[#a62454] py-3 font-semibold text-white transition-colors hover:bg-[#4b1429]"
               >
                 Acceder al Panel
               </button>
-              <button type="button" disabled={sendingLink} onClick={() => void sendAccessLink()} className="w-full border border-[#086bb1]/30 py-3 text-sm font-semibold text-[#061d70] disabled:opacity-50">{sendingLink ? 'Enviando enlace...' : 'Enviar enlace de acceso al correo'}</button>
+              <button type="button" disabled={sendingLink} onClick={() => void sendAccessLink()} className="w-full border border-[#a62454]/30 py-3 text-sm font-semibold text-[#4b1429] disabled:opacity-50">{sendingLink ? 'Enviando enlace...' : 'Enviar enlace de acceso al correo'}</button>
             </form>
 
-            <div className="mt-6 border-t border-[#086bb1]/15 pt-5 text-center">
+            <div className="mt-6 border-t border-[#a62454]/15 pt-5 text-center">
               <p className="text-xs text-[#9a806b]">
                 Solo personal autorizado puede acceder a este panel
               </p>

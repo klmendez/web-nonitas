@@ -81,7 +81,7 @@ export default function BirthdayCalendar({ clients }: BirthdayCalendarProps) {
   return (
     <div className="grid items-start grid-cols-1 md:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] gap-5">
       {/* Calendario */}
-      <div className="border-t border-[#086bb1]/20 pt-3">
+      <div className="border-t border-[#a62454]/20 pt-3">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-black">
             {monthName(viewMonth + 1)} {viewYear}
@@ -164,7 +164,7 @@ export default function BirthdayCalendar({ clients }: BirthdayCalendarProps) {
       </div>
 
       {/* Próximos cumpleaños */}
-      <div className="border-t border-[#086bb1]/20 pt-3">
+      <div className="border-t border-[#a62454]/20 pt-3">
         <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 uppercase tracking-wide">
           <Cake size={16} /> Próximos cumpleaños
         </h3>

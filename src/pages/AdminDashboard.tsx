@@ -734,13 +734,13 @@ export default function AdminDashboard() {
 
         {activeTab === 'registrar-venta' && <RegisterSale cashier key={location.search} />}
         {activeTab === 'tomar-pedido' && <RegisterSale orderOnly key={location.search} />}
-        {activeTab === 'mesas' && <StaffOrders takingOrders />}
+        {activeTab === 'mesas' && <StaffOrders takingOrders configurePlaces />}
 
         {activeTab === 'productos' && <CatalogAdmin key="productos" productsOnly />}
 
         {activeTab === 'clientes' && (
           <>
-            <nav aria-label="Tipo de contacto" className="mb-5 flex gap-6 border-b border-[#b6d9ed]">{([{ id: 'clientes', label: 'Clientes' }, { id: 'prospectos', label: 'Prospectos' }] as const).map(view => <button key={view.id} type="button" aria-pressed={contactView === view.id} onClick={() => { setContactView(view.id); setClientFilter('todos'); }} className={`border-b-2 px-1 py-3 text-sm ${contactView === view.id ? 'border-[#087fc7] font-medium text-[#087fc7]' : 'border-transparent text-[#526d80]'}`}>{view.label} ({clients.filter(client => view.id === 'clientes' ? client.totalPedidos > 0 : client.totalPedidos === 0).length})</button>)}</nav><p className="mb-4 text-sm text-[#526d80]">{contactView === 'clientes' ? 'Personas con al menos un pedido no cancelado.' : 'Contactos que todavía no tienen pedidos; pasarán a clientes cuando realicen uno.'}</p>
+            <nav aria-label="Tipo de contacto" className="mb-5 flex gap-6 border-b border-[#edd1dc]">{([{ id: 'clientes', label: 'Clientes' }, { id: 'prospectos', label: 'Prospectos' }] as const).map(view => <button key={view.id} type="button" aria-pressed={contactView === view.id} onClick={() => { setContactView(view.id); setClientFilter('todos'); }} className={`border-b-2 px-1 py-3 text-sm ${contactView === view.id ? 'border-[#a62454] font-medium text-[#a62454]' : 'border-transparent text-[#72505f]'}`}>{view.label} ({clients.filter(client => view.id === 'clientes' ? client.totalPedidos > 0 : client.totalPedidos === 0).length})</button>)}</nav><p className="mb-4 text-sm text-[#72505f]">{contactView === 'clientes' ? 'Personas con al menos un pedido no cancelado.' : 'Contactos que todavía no tienen pedidos; pasarán a clientes cuando realicen uno.'}</p>
             {clientsError && <SupabaseAdminAccess onConnected={loadClients} />}
             {/* Toolbar */}
             <div className="mb-4 flex flex-col gap-3">
@@ -755,7 +755,7 @@ export default function AdminDashboard() {
                     className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
                   />
                 </div>
-                <button type="button" onClick={() => { setNewClientError(''); setShowAddClient(true); }} className="flex items-center gap-1.5 rounded-lg bg-[#087fc7] px-3 py-2 text-xs font-medium text-white"><Plus size={14} /> Agregar prospecto</button>
+                <button type="button" onClick={() => { setNewClientError(''); setShowAddClient(true); }} className="flex items-center gap-1.5 rounded-lg bg-[#a62454] px-3 py-2 text-xs font-medium text-white"><Plus size={14} /> Agregar prospecto</button>
                 <button
                   onClick={exportClientsCSV}
                   className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50"
@@ -848,7 +848,7 @@ export default function AdminDashboard() {
                                 <div className="flex flex-wrap gap-1">
                                   {(client.etiquetas || []).length > 0 ? (
                                     client.etiquetas!.map(tag => (
-                                      <span key={tag} className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">{tag}</span>
+                                      <span key={tag} className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700">{tag}</span>
                                     ))
                                   ) : (
                                     <span className="text-xs text-gray-300">—</span>
@@ -868,7 +868,7 @@ export default function AdminDashboard() {
                               </td>
                               <td className="px-4 py-3">
                                 <div className="flex items-center justify-end">
-                                  <button type="button" onClick={() => setSelectedClient(client)} className="text-xs font-semibold text-[#087fc7] underline underline-offset-2">Ver ficha</button>
+                                  <button type="button" onClick={() => setSelectedClient(client)} className="text-xs font-semibold text-[#a62454] underline underline-offset-2">Ver ficha</button>
                                 </div>
                               </td>
                             </tr>
@@ -1081,7 +1081,7 @@ export default function AdminDashboard() {
                         onClick={() => handleEditCategory(c)}
                         className="inline-flex items-center justify-center cursor-pointer"
                         style={{ width: '32px', height: '32px', borderRadius: '4px', border: 'none', background: 'transparent', color: '#888', transition: 'color 0.15s ease, background 0.15s ease' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.color = '#2563eb'; e.currentTarget.style.background = '#f5f5f5'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.color = '#bc517a'; e.currentTarget.style.background = '#f5f5f5'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.color = '#888'; e.currentTarget.style.background = 'transparent'; }}
                         title="Editar"
                       >
@@ -1117,7 +1117,7 @@ export default function AdminDashboard() {
                 <div className="mb-3 p-2 text-sm" style={{ background: '#fff0f0', color: '#e85a5a', borderRadius: '4px' }}>{prodError}</div>
               )}
               {migrateMsg && (
-                <div className="mb-3 p-2 text-sm" style={{ background: '#f0f8ff', color: '#2563eb', borderRadius: '4px' }}>
+                <div className="mb-3 p-2 text-sm" style={{ background: '#fff9fa', color: '#bc517a', borderRadius: '4px' }}>
                   {migrateMsg}
                 </div>
               )}
@@ -1418,7 +1418,7 @@ export default function AdminDashboard() {
                           onClick={() => handleEditProduct(p)}
                           className="inline-flex items-center justify-center cursor-pointer"
                           style={{ width: '32px', height: '32px', borderRadius: '4px', border: 'none', background: 'transparent', color: '#888', transition: 'color 0.15s ease, background 0.15s ease' }}
-                          onMouseEnter={(e) => { e.currentTarget.style.color = '#2563eb'; e.currentTarget.style.background = '#f5f5f5'; }}
+                          onMouseEnter={(e) => { e.currentTarget.style.color = '#bc517a'; e.currentTarget.style.background = '#f5f5f5'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.color = '#888'; e.currentTarget.style.background = 'transparent'; }}
                           title="Editar"
                         >
@@ -1484,7 +1484,7 @@ export default function AdminDashboard() {
         {activeTab === 'promociones' && (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
             {/* Formulario */}
-            <div className="admin-promotions-form border-t border-[#086bb1]/20 pt-3">
+            <div className="admin-promotions-form border-t border-[#a62454]/20 pt-3">
               <h2 className="text-base font-medium mb-4" style={{ color: '#333' }}>
                 {editingPromoId ? 'Editar promoción' : 'Crear promoción'}
               </h2>
@@ -1716,7 +1716,7 @@ export default function AdminDashboard() {
                           </td>
                           <td className="px-4 py-3">
                             {p.codigo ? (
-                              <span className="text-xs font-mono font-semibold px-2 py-1 rounded bg-blue-50 text-blue-700">{p.codigo}</span>
+                              <span className="text-xs font-mono font-semibold px-2 py-1 rounded bg-rose-50 text-rose-700">{p.codigo}</span>
                             ) : (
                               <span className="text-xs text-gray-400">Automática</span>
                             )}

@@ -1,4 +1,4 @@
-﻿.nonitas-admin {
+.nonitas-admin {
   --panel-bg: #fff6f7;
   --panel-ink: #4a2133;
   --panel-muted: #72505f;
@@ -124,12 +124,12 @@
   color: var(--panel-deep);
 }
 .nonitas-admin .cash-sale :is(input[type=radio], input[type=checkbox]) { accent-color: var(--panel-accent); }
-.nonitas-admin .admin-content :is(button, a)[class~="bg-[#086bb1]"],
-.nonitas-admin .admin-content :is(button, a)[class~="bg-[#087fc7]"],
+.nonitas-admin .admin-content :is(button, a)[class~="bg-[#a62454]"],
+.nonitas-admin .admin-content :is(button, a)[class~="bg-[#a62454]"],
 .nonitas-admin :is(.collection-submit, .inventory-submit) {
   background: var(--panel-accent);
 }
-.nonitas-admin .admin-content :is(button, a)[class~="text-[#087fc7]"] { color: var(--panel-accent); }
+.nonitas-admin .admin-content :is(button, a)[class~="text-[#a62454]"] { color: var(--panel-accent); }
 .nonitas-admin .nonitas-login {
   background: radial-gradient(ellipse at 15% 8%, #f9d5e3, transparent 51%), var(--panel-bg);
   color: var(--panel-ink);

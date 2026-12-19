@@ -1,4 +1,6 @@
-import { placeLabel, tablePlaces } from '../../lib/tablePlaces';
+import { isBar, placeLabel, placesFor } from '../../lib/tablePlaces';
+import { useTableLayout } from '../../hooks/useTableLayout';
+import TableLayoutForm from './TableLayoutForm';
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Armchair, CalendarDays, ChevronRight, ClipboardList, Edit, Eye, MoreHorizontal, Plus, RefreshCw, Search, ShoppingBag, Trash2, Truck } from 'lucide-react';
@@ -27,15 +29,16 @@ function serviceLabel(order: Order) {
 }
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-type BoardProps = { orders: Order[]; refresh: () => void; takingOrders?: boolean; admin?: {
+type BoardProps = { orders: Order[]; refresh: () => void; takingOrders?: boolean; configurePlaces?: boolean; admin?: {
   edit: (order: Order) => void;
   remove: (id: string) => void;
   updateStatus: (id: string, status: OrderStatus) => void;
   exportOrders: (orders: Order[]) => void;
 } };
 
-export default function CashierOrdersBoard({ orders, refresh, takingOrders = false, admin }: BoardProps) {
+export default function CashierOrdersBoard({ orders, refresh, takingOrders = false, configurePlaces = false, admin }: BoardProps) {
   const navigate = useNavigate();
+  const { layout, setLayout, error: layoutError, reload } = useTableLayout();
   const newOrderPath = (number: number) =>
     '/admin?seccion=' + (takingOrders ? 'tomar-pedido' : 'registrar-venta') + '&mesa=' + number;
   const [date, setDate] = useState(bogotaToday);
@@ -46,9 +49,16 @@ export default function CashierOrdersBoard({ orders, refresh, takingOrders = fal
   const [table, setTable] = useState<number | null>(null);
   const [expanded, setExpanded] = useState('');
   const tableOrders = orders.filter(order =>
-    order.servicio === 'local' && tablePlaces.includes(Number(order.cliente.mesa))
+    order.servicio === 'local' && Number(order.cliente.mesa) > 0
   );
   const openTables = tableOrders.filter(order => matches(order, 'Pendientes'));
+  const configured = layout ? placesFor(layout) : { tables: [], bars: [] };
+  const enabled = new Set([...configured.tables, ...configured.bars]);
+  const retired = [...new Set(openTables.map(order => Number(order.cliente.mesa)))].filter(place => !enabled.has(place));
+  const places = [
+    { label: 'Mesas', places: [...configured.tables, ...retired.filter(place => !isBar(place))] },
+    { label: 'Barras', places: [...configured.bars, ...retired.filter(isBar)] },
+  ];
   const range = date && period !== 'todos' ? periodDates(date, period) : null;
   const recent = (takingOrders ? tableOrders : orders).filter(order => {
     const orderDay = day.format(order.createdAt.toDate());
@@ -60,7 +70,11 @@ export default function CashierOrdersBoard({ orders, refresh, takingOrders = fal
   return <div className="co-board">
     <section className="co-tables">
       <header><h2><Armchair/> Mesas y barras</h2><div className="co-key"><span>Ocupada</span><span>Libre</span><span>Con pedido</span></div></header>
-      {[{ label: 'Mesas', places: tablePlaces.slice(0, 5) }, { label: 'Barras', places: tablePlaces.slice(5) }].map(group => <div className="co-place-group" key={group.label}>
+      {(admin || configurePlaces) && layout && <TableLayoutForm layout={layout} onSaved={setLayout} />}
+      {layoutError && <p role="alert">{layoutError} <button className="underline" type="button" onClick={() => void reload()}>Reintentar</button></p>}
+      {!layout && !layoutError && <p role="status">Cargando mesas y barras…</p>}
+      {layout && places.every(group => !group.places.length) && <p className="co-empty">No hay mesas ni barras habilitadas.</p>}
+      {places.filter(group => group.places.length).map(group => <div className="co-place-group" key={group.label}>
       <h3>{group.label}</h3>
       <div className="co-table-grid">{group.places.map(number => {
         const active = openTables.filter(order => Number(order.cliente.mesa) === number);
@@ -70,13 +84,13 @@ export default function CashierOrdersBoard({ orders, refresh, takingOrders = fal
           else navigate(newOrderPath(number));
         }}>
           <strong><Armchair size={23}/> {placeLabel(number)}</strong><span className="co-table-status">{state}</span><ChevronRight className="co-arrow" size={20}/>
-          <small>{active.length ? `${active.length} ${active.length === 1 ? 'pedido' : 'pedidos'} · ${cop(active.reduce((sum, order) => sum + paymentSummary(order).balance, 0))}` : 'Sin pedidos'}</small>
+          <small>{active.length ? `${active.length} ${active.length === 1 ? 'pedido' : 'pedidos'} · ${cop(active.reduce((sum, order) => sum + paymentSummary(order).balance, 0))}` : 'Sin pedidos'}{layout && !enabled.has(number) && ' · Fuera de servicio'}</small>
         </button>;
       })}</div></div>)}
-      {table !== null && <div className="co-table-detail">
+      {table !== null && openTables.some(order => Number(order.cliente.mesa) === table) && <div className="co-table-detail">
         <div className="co-detail-header">
           <div><h3>{placeLabel(table)}</h3><p>Pedidos pendientes de este lugar</p></div>
-          <Link className="co-detail-button secondary" to={newOrderPath(table)}><Plus size={18}/>{takingOrders ? 'Nuevo pedido' : 'Nueva venta'}</Link>
+          {enabled.has(table) && <Link className="co-detail-button secondary" to={newOrderPath(table)}><Plus size={18}/>{takingOrders ? 'Nuevo pedido' : 'Nueva venta'}</Link>}
         </div>
         <div className="co-detail-orders">
           {openTables.filter(order => Number(order.cliente.mesa) === table).map(order =>

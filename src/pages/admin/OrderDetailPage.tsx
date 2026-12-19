@@ -120,9 +120,9 @@ function CalculadoraCambio({
               </div>
             )}
             {montoCliente === total && (
-              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                <span className="text-sm text-blue-700">Pago exacto!</span>
-                <span className="font-semibold text-blue-700">Sin cambio</span>
+              <div className="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                <span className="text-sm text-rose-700">Pago exacto!</span>
+                <span className="font-semibold text-rose-700">Sin cambio</span>
               </div>
             )}
           </div>
@@ -236,7 +236,7 @@ export default function OrderDetailPage() {
       <AdminLayout pageTitle="Detalle del pedido" pageDescription={order.cliente.nombres}>
         <article className="order-workspace">
           <header className="order-heading">
-            <button type="button" onClick={() => navigate('/admin?seccion=pedidos')} className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700"><ArrowLeft size={16} /> Volver a pedidos</button>
+            <button type="button" onClick={() => navigate('/admin?seccion=pedidos')} className="inline-flex items-center gap-2 text-sm font-semibold text-rose-700"><ArrowLeft size={16} /> Volver a pedidos</button>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="break-all text-lg font-semibold">{order.numeroOrden}</h2>
@@ -293,7 +293,7 @@ export default function OrderDetailPage() {
                       )}
 
                       <div className="mt-1 text-sm text-gray-600">Precio del producto: {cop(baseLine)}</div>
-                      {order.servicio === 'local' && <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#087fc7]"><input type="checkbox" checked={Boolean(item.servido)} onChange={async event => { const served = event.target.checked; try { await OrderService.setItemServed(order.id, item.id, served); setOrder(current => current ? { ...current, items: current.items.map(i => i.id === item.id ? { ...i, servido: served } : i) } : current); } catch { alert('No se pudo actualizar el producto. Inténtalo nuevamente.'); } }} /> Llevado a {order.cliente.mesa ? placeLabel(order.cliente.mesa) : "la mesa"} {item.qty > 1 ? `(las ${item.qty} unidades)` : ''}</label>}
+                      {order.servicio === 'local' && <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#a62454]"><input type="checkbox" checked={Boolean(item.servido)} onChange={async event => { const served = event.target.checked; try { await OrderService.setItemServed(order.id, item.id, served); setOrder(current => current ? { ...current, items: current.items.map(i => i.id === item.id ? { ...i, servido: served } : i) } : current); } catch { alert('No se pudo actualizar el producto. Inténtalo nuevamente.'); } }} /> Llevado a {order.cliente.mesa ? placeLabel(order.cliente.mesa) : "la mesa"} {item.qty > 1 ? `(las ${item.qty} unidades)` : ''}</label>}
                       {item.note?.trim() ? <div className="mt-2 border-l-2 border-rojo pl-3 text-sm text-gray-700"><span className="font-semibold">Indicación:</span> {item.note}</div> : null}
 
                       {toppingNames.length > 0 && (
@@ -382,7 +382,7 @@ export default function OrderDetailPage() {
                           <div className="flex items-center gap-2">
                             <span className="font-semibold text-black">{cop(pago.monto)}</span>
                             {order.servicio === 'domicilio' && pago.entregadoDomiciliario && (
-                              <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Al domiciliario</span>
+                              <span className="text-xs text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Al domiciliario</span>
                             )}
                           </div>
                         </div>
@@ -447,19 +447,19 @@ export default function OrderDetailPage() {
                           <span className="text-sm text-gray-500">
                             {order.cliente.coordenadas.lat.toFixed(6)}, {order.cliente.coordenadas.lng.toFixed(6)}
                           </span>
-                          <button onClick={openMaps} className="rounded p-1 text-blue-400 hover:bg-blue-400/20">
+                          <button onClick={openMaps} className="rounded p-1 text-rose-400 hover:bg-rose-400/20">
                             <MapPin size={16} />
                           </button>
                         </div>
                       </div>
                     )}
                     {order.cliente.ubicacionTiempoReal && order.cliente.ubicacionTiempoReal.length > 1 && (
-                      <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3">
-                        <div className="flex items-center gap-2 text-blue-300">
+                      <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3">
+                        <div className="flex items-center gap-2 text-rose-300">
                           <Clock size={16} />
                           <span className="font-semibold">Ubicacion en Tiempo Real Activa</span>
                         </div>
-                        <p className="mt-1 text-sm text-blue-200">
+                        <p className="mt-1 text-sm text-rose-200">
                           Última actualización {' '}
                           {new Date(order.cliente.ubicacionTiempoReal[order.cliente.ubicacionTiempoReal.length - 1].timestamp).toLocaleTimeString()}
                         </p>
@@ -606,7 +606,7 @@ export default function OrderDetailPage() {
               {order.cliente.coordenadas && (
                 <button
                   onClick={openMaps}
-                  className="flex-1 rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700"
+                  className="flex-1 rounded-lg bg-rose-600 py-2 font-semibold text-white hover:bg-rose-700"
                 >
                   Ver en Maps
                 </button>

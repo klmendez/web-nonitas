@@ -66,7 +66,7 @@ export default function WhatsAppQuickSend({ phone, templates, className = '' }: 
           <button
             type="button"
             onClick={sendCustom}
-            className="block w-full px-3 py-2 text-left text-xs font-medium text-blue-600 hover:bg-blue-50"
+            className="block w-full px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50"
           >
             ✏️ Mensaje personalizado...
           </button>

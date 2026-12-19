@@ -204,14 +204,14 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
 
   const notice = showHistory ? latest : banner;
   const senderSummary = notice && (
-    <div role="status" className="mb-3 rounded-lg bg-sky-50 p-3 text-sm text-slate-900">
+    <div role="status" className="mb-3 rounded-lg bg-rose-50 p-3 text-sm text-slate-900">
       <p className="font-semibold">{showHistory ? "Último aviso Bre-B" : "Nuevo aviso Bre-B"} · $ {money.format(notice.amount)}</p>
       <p className="break-words">Envió el dinero: <strong>{notice.payer}</strong></p>
       {!showHistory && <Link className="font-semibold underline" to="/admin?seccion=breb">Ver historial</Link>}
     </div>
   );
   const audioAction = voiceEnabled && canSpeak && (retryNotice || !voiceReady) && (
-    <button type="button" className="mb-2 rounded-full bg-sky-700 px-4 py-2 text-sm text-white"
+    <button type="button" className="mb-2 rounded-full bg-rose-700 px-4 py-2 text-sm text-white"
       onClick={() => { if (retryNotice) playClaimed(retryNotice); else unlockAudio.current(); }}>
       {retryNotice ? "Escuchar transferencia pendiente" : "Activar sonido de avisos"}
     </button>
@@ -225,14 +225,14 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap gap-2">
           {audioAction}
-          <button type="button" disabled={!canSpeak} aria-pressed={voiceEnabled} className="inline-flex items-center gap-2 rounded-full bg-sky-700 px-4 py-2 text-white disabled:opacity-50" onClick={() => {
+          <button type="button" disabled={!canSpeak} aria-pressed={voiceEnabled} className="inline-flex items-center gap-2 rounded-full bg-rose-700 px-4 py-2 text-white disabled:opacity-50" onClick={() => {
             setAudioError("");
             const enabled = !voiceEnabled;
             setVoiceEnabled(enabled);
             try { localStorage.setItem("avena-breb-voice", enabled ? "on" : "off"); } catch { /* Preferencia durante esta sesión. */ }
             if (!enabled) { setVoiceReady(false); window.speechSynthesis.cancel(); }
           }}><Volume2 size={18}/>{voiceEnabled ? "Desactivar voz" : "Activar voz en este equipo"}</button>
-          <button type="button" disabled={!latest || !canSpeak} className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-white px-4 py-2 disabled:opacity-50" onClick={() => { if (latest) speak(phrase(latest), setAudioError); }}><RotateCcw size={17}/>Repetir último aviso</button>
+          <button type="button" disabled={!latest || !canSpeak} className="inline-flex items-center gap-2 rounded-full border border-rose-300 bg-white px-4 py-2 disabled:opacity-50" onClick={() => { if (latest) speak(phrase(latest), setAudioError); }}><RotateCcw size={17}/>Repetir último aviso</button>
         </div>
         {voiceEnabled && canSpeak && !voiceReady && <p className="text-sm text-slate-600">La voz está habilitada. Toca la pantalla para comenzar a escuchar.</p>}
       </div>
@@ -241,7 +241,7 @@ export default function BrebNotices({ showHistory }: { showHistory: boolean }) {
     <div role="group" aria-label="Filtrar comprobantes por fecha" className="flex flex-wrap gap-2">
       {periods.map(option => <button key={option} type="button" aria-pressed={option === period}
         onClick={() => { if (option !== period) { setLoading(true); setPeriod(option); setPrevious([]); } }}
-        className={`rounded-full px-4 py-2 text-sm font-semibold ${option === period ? "bg-sky-700 text-white" : "border border-sky-200 bg-white text-sky-800"}`}>{option}</button>)}
+        className={`rounded-full px-4 py-2 text-sm font-semibold ${option === period ? "bg-rose-700 text-white" : "border border-rose-200 bg-white text-rose-800"}`}>{option}</button>)}
     </div>
     <div className="admin-data-table" role="region" aria-label="Historial de avisos Bre-B" tabIndex={0}><table><thead><tr><th aria-sort="descending">Fecha y hora de recepción (Colombia)</th><th>Quién envió</th><th>Valor</th><th>Cuenta receptora</th></tr></thead>
       <tbody>{!loading && history.map(n => <tr key={n.id}><td>{date.format(new Date(n.received_at))}</td><td>{n.payer}</td><td>$ {money.format(n.amount)}</td><td>{n.account_last4 ? "•••• " + n.account_last4 : "Sin dato"}</td></tr>)}</tbody></table></div>

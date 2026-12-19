@@ -129,9 +129,9 @@ function CalculadoraCambio({
               </div>
             )}
             {montoCliente === total && (
-              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                <span className="text-sm text-blue-700">¡Pago exacto!</span>
-                <span className="font-semibold text-blue-700">Sin cambio</span>
+              <div className="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                <span className="text-sm text-rose-700">¡Pago exacto!</span>
+                <span className="font-semibold text-rose-700">Sin cambio</span>
               </div>
             )}
           </div>
@@ -183,7 +183,7 @@ const STATUS_LABELS = {
 const STATUS_COLORS = {
   no_pagado: 'bg-yellow-100 text-yellow-700 border-yellow-300',
   pagado: 'bg-green-100 text-green-700 border-green-300',
-  preparando: 'bg-blue-100 text-blue-700 border-blue-300',
+  preparando: 'bg-rose-100 text-rose-700 border-rose-300',
   en_camino: 'bg-purple-100 text-purple-700 border-purple-300',
   entregado: 'bg-gray-100 text-gray-700 border-gray-300',
   cancelado: 'bg-red-100 text-red-700 border-red-300'
@@ -340,7 +340,7 @@ export default function OrderDetailModal({ order, onClose }: OrderDetailModalPro
                             </span>
                             <button
                               onClick={handleOpenLocation}
-                              className="rounded p-1 text-blue-400 hover:bg-blue-400/20"
+                              className="rounded p-1 text-rose-400 hover:bg-rose-400/20"
                             >
                               <MapPin size={16} />
                             </button>
@@ -349,12 +349,12 @@ export default function OrderDetailModal({ order, onClose }: OrderDetailModalPro
                       )}
                       
                       {order.cliente.ubicacionTiempoReal && order.cliente.ubicacionTiempoReal.length > 1 && (
-                        <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 p-3">
-                          <div className="flex items-center gap-2 text-blue-300">
+                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3">
+                          <div className="flex items-center gap-2 text-rose-300">
                             <Clock size={16} />
                             <span className="font-semibold">Ubicación en Tiempo Real Activa</span>
                           </div>
-                          <p className="mt-1 text-sm text-blue-200">
+                          <p className="mt-1 text-sm text-rose-200">
                             El cliente está compartiendo su ubicación. Última actualización: {' '}
                             {new Date(order.cliente.ubicacionTiempoReal[order.cliente.ubicacionTiempoReal.length - 1].timestamp).toLocaleTimeString()}
                           </p>
@@ -508,7 +508,7 @@ export default function OrderDetailModal({ order, onClose }: OrderDetailModalPro
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-black">{cop(pago.monto)}</span>
                               {order.servicio === 'domicilio' && pago.entregadoDomiciliario && (
-                                <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">Al domiciliario</span>
+                                <span className="text-xs text-rose-600 bg-rose-50 px-2 py-0.5 rounded">Al domiciliario</span>
                               )}
                             </div>
                           </div>
@@ -647,7 +647,7 @@ export default function OrderDetailModal({ order, onClose }: OrderDetailModalPro
               {order.cliente.coordenadas && (
                 <button
                   onClick={handleOpenLocation}
-                  className="flex-1 rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700"
+                  className="flex-1 rounded-lg bg-rose-600 py-2 font-semibold text-white hover:bg-rose-700"
                 >
                   Ver en Maps
                 </button>

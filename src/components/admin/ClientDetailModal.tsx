@@ -206,7 +206,7 @@ export default function ClientDetailModal({ client, onClose, onChanged }: Client
                   {tags.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {tags.map(tag => (
-                        <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+                        <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
                           <Tag size={10} />
                           {tag}
                         </span>
@@ -261,9 +261,9 @@ export default function ClientDetailModal({ client, onClose, onChanged }: Client
                     <label className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Etiquetas</label>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       {tags.map(tag => (
-                        <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+                        <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
                           {tag}
-                          <button type="button" onClick={() => removeTag(tag)} className="hover:text-blue-900">
+                          <button type="button" onClick={() => removeTag(tag)} className="hover:text-rose-900">
                             <X size={10} />
                           </button>
                         </span>
@@ -315,7 +315,7 @@ export default function ClientDetailModal({ client, onClose, onChanged }: Client
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
                 >
                   {saving ? 'Guardando...' : 'Guardar'}
                 </button>
