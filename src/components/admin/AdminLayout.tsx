@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase'
 import PageErrorBoundary from '../PageErrorBoundary'
 import AdminDialog from './AdminDialog'
 import AdminNotifications from './AdminNotifications'
+import AkoraCredit from '../AkoraCredit'
 import BrebNotices from './BrebNotices'
 import { SectionFailed } from './AdminState'
 import { dock, visibleGroups } from './sidebar'
@@ -160,6 +161,7 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
       </nav>
       <div className="panel-side-foot">
         <Link reloadDocument to="/" aria-label="Ver sitio" title={compact ? 'Ver sitio' : undefined}><Store size={18} aria-hidden />{!compact && 'Ver sitio'}</Link>
+        <AkoraCredit compact={compact} />
       </div>
     </aside>}
     <div className="panel-main admin-main">
@@ -200,6 +202,7 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
         <h2>{accountLabel}{email && ' · ' + email}</h2>
         <Link reloadDocument to="/"><Store size={19} aria-hidden />Ver sitio</Link>
         {account}
+        <AkoraCredit />
       </div>
     </AdminDialog>}
   </div>

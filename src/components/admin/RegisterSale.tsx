@@ -9,6 +9,7 @@ import { cop } from '../../lib/format'
 import { getBasePrice } from '../../lib/pricing'
 import { completeSubmission } from '../../lib/submission'
 import { supabase } from '../../lib/supabase'
+import { imageUrl } from '../../lib/sitePath'
 import { placeLabel, placesFor } from '../../lib/tablePlaces'
 import type { OrderItem, Service } from '../../lib/whatsapp'
 import { ClientService, normalizePhone, type ContactLookup } from '../../services/clientService'
@@ -372,7 +373,7 @@ export default function RegisterSale({ staff = false, orderOnly = false }: { sta
           const stock = Number(item.quantity);
           const state = !item.stockTracked ? 'Sin conteo' : stock <= 0 ? 'Agotado' : stock <= Number(item.minimum_quantity) ? `Quedan ${stock}` : `${stock} disponibles`;
           return <li key={item.id} data-selected={item.qty > 0 || undefined} data-empty={stock <= 0 || undefined}>
-            {item.image_url ? <img src={item.image_url} alt="" loading="lazy" decoding="async" /> : <span className="panel-thumb"><Package size={20} aria-hidden /></span>}
+            {item.image_url ? <img src={imageUrl(item.image_url)} alt="" loading="lazy" decoding="async" /> : <span className="panel-thumb"><Package size={20} aria-hidden /></span>}
             <div><strong>{item.name}</strong><span>{cop(item.price)}</span><small data-tone={!item.stockTracked || stock > Number(item.minimum_quantity) ? undefined : stock <= 0 ? 'bad' : 'warn'}>{state}{item.unit && item.unit !== 'unidad' && ' · ' + item.unit}</small></div>
             {stepper(item, 'catalogo')}
           </li>;

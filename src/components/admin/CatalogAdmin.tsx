@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ImagePlus } from 'lucide-react'
 import { uploadCatalogImage, validateCatalogImage } from '../../lib/catalogImage'
+import { imageUrl as photoPath } from '../../lib/sitePath'
 import { supabase } from '../../lib/supabase'
 import { ErrorState, Skeleton } from './AdminState'
 import PresentationEditor from './PresentationEditor'
@@ -110,7 +111,7 @@ function ProductForm({ item, copy = false, categories, close, saved }: { item?: 
   }
   return <FormSheet title={editing ? 'Editar producto' : copy ? 'Duplicar producto' : 'Nuevo producto'} close={() => void cancel()} dirty={dirty} busy={busy} error={error} submit={() => void save()} submitLabel={editing ? 'Guardar cambios' : 'Agregar producto'}>
     <div className="product-photo">
-      {photo ? <img src={photo} alt="Vista previa del producto" /> : <span className="panel-thumb"><ImagePlus size={26} aria-hidden /></span>}
+      {photo ? <img src={photoPath(photo)} alt="Vista previa del producto" /> : <span className="panel-thumb"><ImagePlus size={26} aria-hidden /></span>}
       <Field label="Foto del producto" hint="JPG, PNG o WebP, hasta 20 MB."><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => choose(event.target)} /></Field>
       {(upload || form.image) && <button type="button" className="panel-text" onClick={() => { setUpload(null); update({ image: '' }) }}>Quitar foto</button>}
     </div>

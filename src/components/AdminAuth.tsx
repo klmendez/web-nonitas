@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import type { User } from '@supabase/supabase-js';
 import { sitePath } from '../lib/sitePath';
 import { Skeleton } from './admin/AdminState';
+import AkoraCredit from './AkoraCredit';
 
 const StaffDashboard = lazy(() => import('./admin/StaffDashboard'));
 
@@ -120,6 +121,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
         <p className="panel-divider">o</p>
         <button type="button" className="panel-secondary" disabled={sendingLink} onClick={() => void sendAccessLink()}>{sendingLink ? 'Enviando enlace…' : 'Recibir un enlace por correo'}</button>
       </form>
+      <AkoraCredit />
     </div>
   </main>;
 

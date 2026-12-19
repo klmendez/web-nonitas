@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, Eye, EyeOff, Layers, List, Package, Pencil, Plus } from 'lucide-react'
 import { describe, fold } from '../../lib/catalogFamilies'
+import { imageUrl } from '../../lib/sitePath'
 import { cop } from '../../lib/format'
 import { EmptyState, Pagination } from './AdminState'
 import type { CatalogItem } from './CatalogAdmin'
@@ -25,7 +26,7 @@ const familyName = (item: CatalogItem) => fold(item.family_name || describe(item
 
 function Photo({ item }: { item: CatalogItem }) {
   const image = item.image_url
-  return image ? <img loading="lazy" decoding="async" alt="" src={image} className="panel-thumb" /> : <span className="panel-thumb"><Package size={20} aria-hidden /></span>
+  return image ? <img loading="lazy" decoding="async" alt="" src={imageUrl(image)} className="panel-thumb" /> : <span className="panel-thumb"><Package size={20} aria-hidden /></span>
 }
 
 export default function ProductList({ items, create, edit, duplicate, setAvailable, configure }: Props) {

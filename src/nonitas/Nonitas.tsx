@@ -23,6 +23,7 @@ import { isSupabaseConfigured } from '../lib/supabase'
 import { deliveryZones } from './delivery'
 import { loadStore } from './store'
 import { sitePath } from '../lib/sitePath'
+import AkoraCredit from '../components/AkoraCredit'
 
 const instagram = 'https://www.instagram.com/nonitas.panda/'
 const whatsapp = 'https://wa.me/573178088786'
@@ -451,6 +452,7 @@ export default function Nonitas() {
             <Store /> Acceso del equipo
           </a>
         </div>
+        <AkoraCredit />
       </footer>
     </>
   )

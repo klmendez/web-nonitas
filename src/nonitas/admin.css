@@ -200,6 +200,7 @@ html:has(.nonitas-admin) { scroll-padding-block: 5.5rem 6rem; }
 [data-collapsed] .panel-brand { flex-direction: column; padding: .5rem .25rem; }
 [data-collapsed] .panel-nav h2 { height: 1px; margin: .5rem .7rem; padding: 0; overflow: hidden; background: #ffffff1f; color: transparent; }
 [data-collapsed] .panel-sidebar :is(.panel-nav button, .panel-side-foot > *) { justify-content: center; padding-inline: 0; }
+.panel-sidebar .panel-side-foot > .akora-credit { justify-content: center; min-height: 2rem; padding-inline: 0; font-weight: 400; font-size: .78rem; }
 .admin-page-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3.5rem; padding: calc(.4rem + var(--safe)) max(1.5rem, env(safe-area-inset-right)) .4rem max(1.5rem, env(safe-area-inset-left)); border-bottom: 1px solid var(--panel-line); background: #fff; }
 .admin-page-header > div { display: flex; align-items: center; gap: .15rem; min-width: 0; }
 .admin-page-header > div:first-child { gap: .35rem; }

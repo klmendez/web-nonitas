@@ -16,3 +16,7 @@
   --safe: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Crédito de Akora, común a la tienda y al panel */
+.akora-credit { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin-inline: auto; padding-inline: .75rem; color: #6f4a58; font-size: .8rem; text-decoration: none; }
+.akora-credit:hover { text-decoration: underline; }

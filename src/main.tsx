@@ -6,7 +6,8 @@ const root = document.getElementById('root')!
 const base = import.meta.env.BASE_URL
 const appPath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : ''
 const isAdmin = /^admin(?:\/|$)/.test(appPath)
-const App = lazy(() => (isAdmin ? import('./nonitas/AdminApp') : import('./nonitas/Tienda')))
+// Una carga por aplicación: con ambas en la misma función, Vite solo enlaza los estilos de una al compilar.
+const App = isAdmin ? lazy(() => import('./nonitas/AdminApp')) : lazy(() => import('./nonitas/Tienda'))
 createRoot(root).render(
   <StrictMode>
     <Suspense fallback={isAdmin ? <p role="status">Cargando administración…</p> : null}>

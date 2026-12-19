@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Boxes, Layers, PackagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { imageUrl } from '../../lib/sitePath'
 import { supabase } from '../../lib/supabase'
 import { EmptyState, ErrorState, Pagination, Skeleton } from './AdminState'
 import type { CatalogItem } from './CatalogAdmin'
@@ -97,7 +98,7 @@ export default function InventoryAdmin({ staff = false }: { staff?: boolean }) {
   const thumb = (item: InventoryItem) => {
     const product = productOf(item)
     const image = product?.image_url
-    return image ? <img src={image} alt="" className="panel-thumb" loading="lazy" decoding="async" /> : <span className="panel-thumb"><Boxes size={20} aria-hidden /></span>
+    return image ? <img src={imageUrl(image)} alt="" className="panel-thumb" loading="lazy" decoding="async" /> : <span className="panel-thumb"><Boxes size={20} aria-hidden /></span>
   }
   const saved = async (text: string) => {
     setForm(null)
