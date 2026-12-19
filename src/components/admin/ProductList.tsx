@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Copy, Eye, EyeOff, Layers, List, Package, Pencil, Plus } from 'lucide-react'
-import { catalogProductImage, describe, fold } from '../../lib/catalogFamilies'
+import { describe, fold } from '../../lib/catalogFamilies'
 import { cop } from '../../lib/format'
 import { EmptyState, Pagination } from './AdminState'
 import type { CatalogItem } from './CatalogAdmin'
@@ -18,13 +18,13 @@ type Props = {
 }
 const size = 15
 const presentation = (item: CatalogItem) => {
-  const label = item.presentation_name || describe(item.name, item.category).label
+  const label = item.presentation_name || describe(item.name).label
   return /por confirmar/i.test(label) ? 'Sin definir' : label
 }
-const familyName = (item: CatalogItem) => fold(item.family_name || describe(item.name, item.category).name)
+const familyName = (item: CatalogItem) => fold(item.family_name || describe(item.name).name)
 
 function Photo({ item }: { item: CatalogItem }) {
-  const image = catalogProductImage(item.name, item.image_url)
+  const image = item.image_url
   return image ? <img loading="lazy" decoding="async" alt="" src={image} className="panel-thumb" /> : <span className="panel-thumb"><Package size={20} aria-hidden /></span>
 }
 

@@ -5,7 +5,6 @@ import { paymentMethodLabel } from '../../data/constants'
 import { useMedia } from '../../hooks/useMedia'
 import { useServerQuote } from '../../hooks/useServerQuote'
 import { useTableLayout } from '../../hooks/useTableLayout'
-import { catalogProductImage } from '../../lib/catalogFamilies'
 import { cop } from '../../lib/format'
 import { getBasePrice } from '../../lib/pricing'
 import { completeSubmission } from '../../lib/submission'
@@ -186,7 +185,7 @@ export default function RegisterSale({ staff = false, orderOnly = false }: { sta
         if (active) setLoadError("");
         if (result.error) throw result.error;
         if (!active) return;
-        setItems(((result.data ?? []) as (Omit<SaleItem, "type" | "qty" | "quantity" | "stockTracked"> & { item_type: SaleType; quantity: number | null })[]).map(item => ({ ...item, image_url: catalogProductImage(item.name, item.image_url), type: item.item_type, qty: 0, stockTracked: item.quantity !== null, quantity: item.quantity ?? 100 })));
+        setItems(((result.data ?? []) as (Omit<SaleItem, "type" | "qty" | "quantity" | "stockTracked"> & { item_type: SaleType; quantity: number | null })[]).map(item => ({ ...item, type: item.item_type, qty: 0, stockTracked: item.quantity !== null, quantity: item.quantity ?? 100 })));
       } catch (error) { if (active) setLoadError((error as { message?: string } | null)?.message || "No se pudieron cargar los productos."); }
       finally { if (active) setLoadingCatalog(false) }
     };

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ImagePlus } from 'lucide-react'
-import { catalogProductImage } from '../../lib/catalogFamilies'
 import { uploadCatalogImage, validateCatalogImage } from '../../lib/catalogImage'
 import { supabase } from '../../lib/supabase'
 import { ErrorState, Skeleton } from './AdminState'
@@ -74,7 +73,7 @@ function ProductForm({ item, copy = false, categories, close, saved }: { item?: 
   const dirty = Boolean(upload) || copy || JSON.stringify(form) !== JSON.stringify(initial)
   const update = (changes: Partial<typeof form>) => setForm(current => ({ ...current, ...changes }))
   useEffect(() => () => { if (upload) URL.revokeObjectURL(upload.url) }, [upload])
-  const photo = upload ? upload.url : catalogProductImage(form.name, form.image)
+  const photo = upload ? upload.url : form.image
 
   const cancel = async () => { if (!busy && (!dirty || await discardChanges())) close() }
   const choose = (input: HTMLInputElement) => {

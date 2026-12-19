@@ -8,11 +8,11 @@ import { Field, FormSheet } from './ui/controls'
 import { discardChanges } from './useUnsavedChanges'
 
 type Row = { key: string; id?: string; name: string; flavor: string; size: string; price: string }
-const familyOf = (item: CatalogItem) => item.family_name || describe(item.name, item.category).name
+const familyOf = (item: CatalogItem) => item.family_name || describe(item.name).name
 const categoryOf = (item?: CatalogItem) => !item || item.category === 'Por configurar' ? '' : item.category
 const blank = (): Row => ({ key: crypto.randomUUID(), name: '', flavor: '', size: '', price: '' })
 function toRow(item: CatalogItem): Row {
-  const label = item.presentation_name || describe(item.name, item.category).label
+  const label = item.presentation_name || describe(item.name).label
   return { key: item.id, id: item.id, name: item.name, flavor: item.flavor_name || '', size: fold(label).startsWith('presentacion por confirmar') ? '' : label, price: String(item.price) }
 }
 

@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import { Boxes, Layers, PackagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
-import { catalogProductImage } from '../../lib/catalogFamilies'
 import { supabase } from '../../lib/supabase'
 import { EmptyState, ErrorState, Pagination, Skeleton } from './AdminState'
 import type { CatalogItem } from './CatalogAdmin'
@@ -84,7 +83,7 @@ export default function InventoryAdmin({ staff = false }: { staff?: boolean }) {
   const unset = catalog.some(product => product.category.toLowerCase() === 'por configurar')
   const visible = items.filter(item => normalize(item.name).includes(normalize(search))
     && (!category || productOf(item)?.category === category)
-    && (status === 'Todos' || (status === 'Por reponer' ? Number(item.quantity) <= Number(item.minimum_quantity) : statusOf(item) === status)))
+    && (status === 'Todos' || (status === 'Por reponer' ? item.stock_tracked && Number(item.quantity) <= Number(item.minimum_quantity) : statusOf(item) === status)))
   const page = Math.min(Math.max(1, Number(get('pagina')) || 1), Math.max(1, Math.ceil(visible.length / size)))
   const filterBy = (changes: Record<string, string | null>) => set({ ...changes, pagina: null })
 
@@ -97,7 +96,7 @@ export default function InventoryAdmin({ staff = false }: { staff?: boolean }) {
   }
   const thumb = (item: InventoryItem) => {
     const product = productOf(item)
-    const image = catalogProductImage(product?.name ?? item.name, product?.image_url)
+    const image = product?.image_url
     return image ? <img src={image} alt="" className="panel-thumb" loading="lazy" decoding="async" /> : <span className="panel-thumb"><Boxes size={20} aria-hidden /></span>
   }
   const saved = async (text: string) => {

@@ -313,6 +313,9 @@ html:has(.panel-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 1023px) {
   :is(.panel-toasts, .panel-float) { right: 1rem; bottom: calc(var(--dock-height) + .75rem); }
 }
+.panel-float[data-kind=order] { top: calc(var(--admin-header-height, 3.5rem) + .5rem); bottom: auto; flex-wrap: nowrap; }
+.panel-float[data-kind=order] > div { flex-basis: 0; }
+.panel-float[data-kind=order] p { font-weight: 400; font-size: var(--text-s); }
 
 /* Acceso */
 .nonitas-admin .nonitas-login { display: grid; place-items: center; min-height: 100dvh; padding: calc(1rem + var(--safe)) 1rem calc(1rem + var(--bottom)); background: radial-gradient(ellipse at 15% 8%, #f9d5e3, transparent 51%), var(--panel-bg); }

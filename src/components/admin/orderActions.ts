@@ -1,4 +1,5 @@
 import { downloadCsv } from '../../lib/csv'
+import { cop } from '../../lib/format'
 import { fulfillmentLabels, fulfillmentStatus, paymentSummary } from '../../lib/orderStatus'
 import { OrderService } from '../../services/orderService'
 import { WhatsAppNotificationService } from '../../services/whatsappNotificationService'
@@ -16,7 +17,7 @@ export function statusOptions(order: Order) {
 
 export async function updateOrderStatus(order: Order, next: Fulfillment) {
   const status: OrderStatus = next === 'registrado' ? (paymentSummary(order).balance === 0 ? 'pagado' : 'no_pagado') : next
-  if (status === 'cancelado' && !await ask({ title: `¿Cancelar el pedido ${order.numeroOrden}?`, text: 'Dejará de aparecer como pendiente. Puedes cambiar el estado después.', action: 'Cancelar pedido', cancel: 'Volver', danger: true })) return false
+  if (status === 'cancelado' && !await ask({ title: `¿Cancelar el pedido ${order.numeroOrden}?`, text: order.paidTotal ? `Tiene ${cop(order.paidTotal)} cobrados. Cancelarlo no devuelve el dinero: si lo entregas al cliente, registra la devolución en el detalle del pedido.` : 'Dejará de aparecer como pendiente. Puedes cambiar el estado después.', action: 'Cancelar pedido', cancel: 'Volver', danger: true })) return false
   try {
     await OrderService.updateOrder(order.id, { estado: status })
     notify(`${order.numeroOrden}: ${fulfillmentLabels[fulfillmentStatus(status)].toLowerCase()}.`)
@@ -28,14 +29,21 @@ export async function updateOrderStatus(order: Order, next: Fulfillment) {
   }
 }
 
+const paidOrder = 'Este pedido tiene cobros registrados y no se puede eliminar. Cambia su estado a Cancelado.'
+
 export async function removeOrder(order: Order) {
+  if (order.paidTotal) {
+    notify(paidOrder, 'error')
+    return false
+  }
   if (!await ask({ title: `¿Eliminar el pedido ${order.numeroOrden}?`, text: 'Se borrará de forma permanente. Si solo quieres anularlo, cambia su estado a Cancelado.', action: 'Eliminar', danger: true })) return false
   try {
     await OrderService.deleteOrder(order.id)
     notify('Pedido eliminado.')
     return true
-  } catch {
-    notify('No se pudo eliminar el pedido.', 'error')
+  } catch (cause) {
+    // Un pedido cobrado y devuelto queda en cero, pero conserva sus movimientos de caja.
+    notify(cause instanceof Error && cause.message.includes('order_payments') ? paidOrder : 'No se pudo eliminar el pedido.', 'error')
     return false
   }
 }
